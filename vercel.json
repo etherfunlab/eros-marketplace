@@ -1,0 +1,4 @@
+{
+  "regions": ["fra1", "hkg1", "sin1"],
+  "installCommand": "rm -rf node_modules && bun install --frozen-lockfile"
+}

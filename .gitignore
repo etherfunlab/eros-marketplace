@@ -1,2 +1,12 @@
 # Local-only notes: private paths that must not enter this public repository.
 *.local.md
+
+# Dependencies and build output
+node_modules
+.nuxt
+.output
+.vercel
+
+# Environment and OS
+.env
+.DS_Store
