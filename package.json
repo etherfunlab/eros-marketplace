@@ -14,7 +14,8 @@
     "test": "vitest run",
     "typecheck": "nuxt typecheck",
     "lint": "eslint .",
-    "postinstall": "nuxt prepare"
+    "fonts:cjk": "node scripts/download-cjk-fonts.mjs",
+    "postinstall": "nuxt prepare && ([ \"$VERCEL_ENV\" != production ] || bun run fonts:cjk)"
   },
   "dependencies": {
     "@nuxt/fonts": "^0.14.0",

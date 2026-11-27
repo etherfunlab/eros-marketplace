@@ -1,0 +1,525 @@
+@import 'tailwindcss';
+
+/* 测试文件不进 class 扫描。护栏测试的注释里会写出 `font-extrabold` 这类**被禁**的
+   类名，扫描器分不清举例和使用，照样生成 utility 和它的 theme 变量 —— 一条禁令
+   把自己禁的东西发进了产物。 */
+@source not '../../**/*.test.ts';
+
+/* Dark mode is scoped to the .theme-dark class, which the pre-paint script in
+   app.vue puts on <html> when the system prefers dark. */
+@custom-variant dark (&:where(.theme-dark, .theme-dark *));
+
+@theme {
+  /* Fusion palette: blue + pink brand duo (logo / Rei), purple auxiliary.
+     bg-* are near-white — the earlier all-pink #ffe6ee bg tanked text
+     readability, so the pink is demoted to brand-tint (badges/hover only).
+     TrueTone armor: near-whites keep blue ≥ red (violet-leaning hue). The
+     old warm-pink tint (red > blue) compounded with a warm device white
+     point into a dull peach; a violet lean cancels toward neutral instead.
+     Pink lives in brand fills (buttons/badges), not in the ground. */
+  --color-bg-soft: #faf9fd;
+  --color-bg-cool: #f4f6fd;
+
+  --color-ink: #1f2937;
+  --color-ink-muted: #6b7280;
+
+  --color-brand-primary: #ff64ad;   /* pink — primary CTAs, brand accents.
+                                       Cooler + deeper than the old #ff7aa8
+                                       so it stays vivid (not salmon) on
+                                       warm TrueTone white points; ink
+                                       contrast 5.37:1 (5.25:1 warm-sim).  */
+  --color-brand-secondary: #1f9fce; /* vivid azure — eyebrow/icons. #88d1e8
+                                       was near-invisible (~1.6:1), #2f8fb3
+                                       read dull/muted; this is the lively
+                                       middle: bright + saturated, ~2.9:1.  */
+  --color-brand-accent: #8b5cf6;    /* purple — auxiliary accent (from v1)  */
+  --color-brand-tint: #ffe3f2;      /* soft pink — tint for badges / hover  */
+  --color-on-brand: #faf9fd;        /* ink ON a solid brand fill. Pinned to the
+                                       daytime bg-soft value and NOT overridden
+                                       in .theme-dark: the button is the same
+                                       pink in both themes, so its ink must
+                                       stay the same cream. `text-bg-soft` is
+                                       the ground token — at night it is
+                                       #0b1020, i.e. black ink on pink.       */
+
+  /* 状态色（非品牌色）：AI 尚未正常出字的状态族 —— 状态栏呼吸环 +
+     typing/thinking 气泡的 Sparkles。不进按钮 / CTA。 */
+  --color-status-waiting: #e9a13b;
+
+  /* 未读计数红（DESIGN.md §4）。iOS / Android 的通知计数就是红的，用户拿它跟
+     系统里其它 app 的角标对着看，这个惯例比配色统一优先。只服务未读角标一处：
+     不进按钮 / CTA，也不当错误色（错误文案走 danger-ink）。
+     不做双主题翻转 —— 白字在这个红上 4.83:1，两个主题都够；夜里这块红对
+     #0b1020 地也有 3.78:1，是可被发现的色块。再亮一档（#ef4444）白字只剩
+     3.76:1，读不动了。 */
+  --color-unread: #dc2626;
+  --color-on-unread: #ffffff;
+
+  /* 后台的卡面（DESIGN.md §11.1）：PanelCard、modal、侧栏、顶栏、输入框的底。
+     夜里在 .theme-dark 翻成 #131a31（与 app 同一片夜，地是 bg-soft #0b1020）。
+     /merchants 认领 'light'，所以永远是白。 */
+  --color-panel-card: #ffffff;
+
+  /* 图表柱色（chart-only，不进按钮 / CTA）。品牌色是为实底按钮配白字调的，
+     在白卡上做色块时 #ff64ad 只有 2.66:1、#1f9fce 2.96:1，均低于 3:1；
+     这两个值对比度、CVD 分离、正常视觉分离全过（DESIGN.md §11.3）。
+     后台有夜间：五个柱色都在 .theme-dark 里有对夜卡 #131a31 验过的夜档。 */
+  --color-chart-signup: #d0367f;
+  --color-chart-message: #1a7fa5;
+  /* 每日消息柱的另外两段。三段同屏，所以按 --pairs all 验过
+     （堆叠柱里中间段为 0 时任意两段都会相邻，adjacent 不够）：
+     最差 normal ΔE 20.1 / deutan 12.7 / tritan 9.2，对白卡都 >= 3:1。
+     绿色系试过 #2f7d54 与 #0e7a63，normal ΔE 只有 10–12，与 chart-message
+     分不开，不合格。粉 #d0367f 留给「每日注册」那张单序列图，不跨图复用。 */
+  --color-chart-image-in: #8b5cf6;
+  --color-chart-image-out: #c04a1e;
+  /* 每日消息柱的第四段：用户发起、成功的视频，叠在最上面。对白卡与前三段按 --pairs all 验过。 */
+  --color-chart-video: #b38f00;
+
+  /* Pink tint pair for active states / badges (DESIGN.md §4 粉 tint row).
+     Alpha tint + its paired readable ink; both flip in .theme-dark. The
+     opaque legacy --color-brand-tint above stays for existing consumers. */
+  --color-pink-tint: rgba(255, 100, 173, 0.13);
+  --color-pink-tint-ink: #d0367f;
+  /* 事件贴边条的高亲密一档（DESIGN.md §20）：紫墨；渐变底 --heat-tint 在 :root。 */
+  --color-heat-tint-ink: #6d3fe0;
+  /* 关系墨（DESIGN.md §4）：角色名与详情卡的状态药丸。 */
+  --color-rel-love: #c02a70;
+  --color-rel-bond: #6d3fe0;
+  --color-rel-ex: #7f6272;
+  --color-rel-cold: #156f90;
+  /* 字标 Eros³ 的「3」（DESIGN.md §20）：白天 / 夜间品牌粉。 */
+  --color-wordmark-sup: #ff64ad;
+  /* 回执「拒绝」态（DESIGN.md §5 回执）：封的实底、tint 与线双主题同值；只有当墨用的
+     refuse-ink 夜里提亮一档（同 pink-tint-ink 的做法，在 .theme-dark 翻）。 */
+  --color-refuse: #f43f5e;
+  --color-refuse-ink: #f43f5e;
+  --color-refuse-tint: rgba(244, 63, 94, 0.08);
+  --color-refuse-line: rgba(244, 63, 94, 0.32);
+  /* 全局绿（DESIGN.md §4 绿色配方）：success 实底只载白色图标与白勾（不载白字）、
+     success 与 success-ink 夜里提亮（在 .theme-dark 翻）、tint / line 给徽章与描边；grass 只做
+     不载字的色块（条段、圆点、渐变尾），悬停与 IconCircle 的底用 grass 的透明度修饰。 */
+  --color-success: #15803d;
+  --color-success-ink: #15803d;
+  --color-success-tint: rgba(34, 197, 94, 0.12);
+  --color-success-line: rgba(34, 197, 94, 0.35);
+  --color-grass: #22c55e;
+  /* 全局红（DESIGN.md §4 红色配方）：danger 实底载白字、danger-ink 当墨（夜里提亮，
+     在 .theme-dark 翻）、tint / line 给徽章与出错描边；回执拒收另有 refuse 四件。 */
+  --color-danger: #dc2626;
+  --color-danger-ink: #b91c1c;
+  --color-danger-tint: rgba(239, 68, 68, 0.10);
+  --color-danger-line: rgba(239, 68, 68, 0.35);
+  /* azure 的可读墨。brand-secondary 本身在白卡上只有 2.96:1（DESIGN.md §11.3），
+     是为实底按钮配白字调的，不能当墨用。值同 --color-chart-message，但这一支
+     要进聊天线程（有夜间），所以在 .theme-dark 里也翻。 */
+  --color-azure-tint-ink: #1a7fa5;
+
+  /* 聊天线程的单行行高：text-sm × leading-relaxed + py-2.5 + 1px 描边。
+     气泡、打赏回执、通话回执三处共引 —— 一屏只允许有一种行高。 */
+  --chat-row-h: 2.8rem;
+
+  /* ── Glass tiers (DESIGN.md §14.4). ─────────────────────────────────────── */
+  /* G2 — the "thing" surface: cards, tiles, bubbles. */
+  --color-glass-card: rgba(255, 255, 255, 0.70);
+  /* A3 (overlay / menu / float) has no colour token: its body is --aero-body /
+     --aero-body-menu under the --aero-fill face, see the aero block below. */
+  /* G0 — the ONE scrim recipe, replacing six that were in production
+     (black/30+4, black/40+0, black/40+4, black/50+8, black/90+8, ink/70+8).
+     The image viewer's black/90 cinema veil stays as the single named exception,
+     covering its album grid mode too — the grid still paints on that same
+     veil, not an overlay. It is not an overlay, it is full-screen media. */
+  --color-glass-scrim: rgba(15, 23, 42, 0.28);
+  /* Glass border. Light keeps the bright reflective edge; dark softens to a cool
+     violet (the old white/0.58 / white/10 read as a hard white line on the dark
+     purple surface). Flipped per theme in .theme-dark below. */
+  --color-glass-border: rgba(255, 255, 255, 0.70);
+  /* 面内的发丝线：输入框、chip、分隔线画在卡面上的那条细线（DESIGN.md §4）。白天是 10% 的墨，
+     夜里跟玻璃描边同色。 */
+  --color-hairline: color-mix(in oklab, var(--color-ink) 10%, transparent);
+  /* G1 — chrome: sticky headers, tab strips, composer docks. NOT a new number:
+     0.62 + 22px is the landing nav capsule's own recipe (bg-bg-soft/60 +
+     backdrop-blur-xl), generalized, plus the saturate it was missing. The old
+     0.42 was too sheer to carry text once anything moved underneath. */
+  --color-glass-panel: rgba(250, 249, 253, 0.62);
+  /* Quiet inset surface for inputs / search fields / filter capsules
+     (DESIGN.md §7). */
+  --color-surface-inset: rgba(255, 255, 255, 0.55);
+  /* Aurora ground (L0) gradient stops — the landing dawn, generalized.
+     Flipped to the night-sky set in .theme-dark.
+     两端向 bg-soft(#faf9fd) 收 50%：原来的 #fdf4f9 / #f0f5fd 正好落在
+     iOS 26 Safari 的状态栏/工具栏采样带上，底部还叠了 Safari 自己为地址栏
+     文字对比度加的变暗 tint，两条带都和近白的内容区拉出可见色差。 */
+  --color-ground-from: #fcf7fb;
+  --color-ground-via: #faf9fd;
+  --color-ground-to: #f5f7fd;
+  /* Landing's ground (DESIGN.md §9). ONE flat colour per theme, sourced from
+     the hero art's own background (wide art, bottom corners). The art is
+     re-graded to this value, never the reverse: this token is the authority,
+     the pixels follow it. */
+  --color-landing-ground: #fee9ec;
+
+  /* Inter for Latin, Noto Sans <region> for CJK, platform sans as the floor.
+     The regional face is what makes FONTS.md §1's four tiers real: PingFang
+     tops out at 600 and YaHei only ships 300/400/700, so on system fonts alone
+     500/600/700/800 collapse into two rendered weights. Only the active locale's
+     face is loaded (app.vue), so naming SC here is inert on /en (which loads
+     no CJK face) and on /zh-hant (which overrides it in @layer base). */
+  --font-sans: Inter, 'Noto Sans SC', system-ui, sans-serif;
+  /* 门面字体：聊天列表、消息气泡、聊天状态栏角色名，以及 app 侧栏与手机抽屉走
+     原生系统 UI 字体，不走 Noto（FONTS.md §3 门面条，理由与名单在那里）。
+     **刻意不按 :lang() 分区** —— `system-ui` 自己会按
+     文档语言解析到该平台该语系的 UI 字面（macOS PingFang SC/TC、Windows
+     YaHei/JhengHei、Android Noto CJK），这正是用系统字体换来的东西之一：
+     区域分区表不用再维护第二份。后面几项只是给 `system-ui` 解析不到的老浏览器
+     兜底，顺序与它自己的解析顺序一致。 */
+  --font-sans-native: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+  /* FONTS.md §1 的四档钉在这里，不在调用点。utility 名与档位一一对应：
+       font-normal = 读 500 · font-medium = 点 600 · font-semibold = 按钮 700 ·
+       font-bold = 名 800
+     整条 scale 比 Tailwind 默认高一档 —— crisp 的浅玻璃面吃墨量，400 会掉进
+     背景里（拉丁字比 CJK 更明显，Inter 400 尤其）。改这四行等于改全站：
+     nuxt.config.ts 的 Inter 字面与 scripts/download-cjk-fonts.mjs 的 CJK 字面
+     都从这四行读字重。删掉这块会静默退回 Tailwind 默认，页面不会报任何错。 */
+  --font-weight-normal: 500;
+  --font-weight-medium: 600;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 800;
+
+  --radius-4xl: 2rem;
+
+  /* Depth, not aura. Neutral slate shadows give crisp elevation without the
+     colored halo that turned stacked cards hazy. Soft = standard card. */
+  --shadow-soft:
+    0 10px 28px rgba(15, 23, 42, 0.07),
+    0 2px 6px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  /* Hover/active/focus lift — a deeper *neutral* elevation (no brand color in
+     the shadow); brand color stays in fills + icons. */
+  --shadow-glow:
+    0 16px 36px rgba(15, 23, 42, 0.10),
+    0 4px 10px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  /* Vertically stacked rows (settings / lists) — even softer so depth doesn't
+     accumulate into haze down a long list. */
+  --shadow-list:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 6px 14px rgba(15, 23, 42, 0.05);
+  /* Aero (DESIGN.md §19): neutral, one step heavier than shadow-list; hover is
+     the same shadow further away. Shared with the EtherFun Lab site. */
+  --shadow-aero:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 8px 24px rgba(15, 23, 42, 0.06);
+  --shadow-aero-hover:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 14px 32px rgba(15, 23, 42, 0.09);
+  /* A3 浮层（glass-overlay / glass-menu）的浮影：压在变暗的页面上，所以是深的两层。 */
+  --shadow-aero-float:
+    0 2px 8px rgba(15, 23, 42, 0.1),
+    0 30px 80px rgba(15, 23, 42, 0.18);
+
+  /* 全站通用的进场曲线（DESIGN.md §21）；出场用 Tailwind 自带的 --ease-in。 */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Aurora wash pigments (page-level light, DESIGN.md §2 Aurora). Plain custom
+   properties (not @theme colors): consumed only by the aurora-ground utility.
+   Dark values live in .theme-dark. Ceiling: any single wash ≤ 0.15 alpha.
+   白天各降约 30%：三个 radial 的落点(12% -6% / 88% 2% / 55% 112%)恰好
+   压在 iOS 26 的两条采样带上，是偏色的主要来源。上限仍是任一 wash ≤ 0.15。 */
+:root {
+  --aurora-pink: rgba(255, 100, 173, 0.07);
+  --aurora-azure: rgba(31, 159, 206, 0.055);
+  --aurora-violet: rgba(139, 92, 246, 0.05);
+  /* Aero face (DESIGN.md §19): one fill, one 1px line, one top sheen that dies
+     at 42% of the plate. Plain properties: consumed by the glass-* utilities. */
+  --aero-fill: rgba(255, 255, 255, 0.70);
+  --aero-line: rgba(255, 255, 255, 0.70);
+  --aero-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 42%);
+  /* 更新日志正文粗体：白天品牌紫，夜晚品牌粉（.theme-dark）。 */
+  --color-changelog-strong: var(--color-brand-accent);
+  /* A3 body (§19.2): sits under the face on sheets and floats, so what passes
+     beneath stays beneath. Night value lives in .theme-dark. */
+  --aero-body: rgba(255, 255, 255, 0.53);
+  /* A3 menu body (§19.2): thinner than --aero-body so the page reads through
+     a function menu. Night value lives in .theme-dark. */
+  --aero-body-menu: rgba(255, 255, 255, 0.33);
+  /* 高亲密事件条的底：粉到紫。夜间翻一次。 */
+  --heat-tint: linear-gradient(90deg, rgba(255, 100, 173, 0.20), rgba(139, 92, 246, 0.20));
+  /* 约会底光（DESIGN.md §2）：约会中聊天列的页面级地上多铺的一层，紫为主、粉点缀，任一 wash ≤ 0.15。夜间翻一次。 */
+  --date-wash:
+    radial-gradient(75% 55% at 50% 0%, rgba(139, 92, 246, 0.15), transparent 72%),
+    radial-gradient(60% 50% at 0% 70%, rgba(255, 100, 173, 0.08), transparent 72%),
+    radial-gradient(70% 60% at 100% 100%, rgba(139, 92, 246, 0.10), transparent 72%);
+}
+
+/* Dark-mode token overrides, scoped to .theme-dark. Brand colors (brand-*)
+   intentionally stay identical — only neutrals and the glass surface flip. */
+.theme-dark {
+  /* Tell the UA this subtree is dark. On <html> this is what iOS 26 Safari's
+     edge-to-edge chrome (status-bar backdrop / toolbar) reads — without it the
+     browser painted white bands around dark pages. Also flips UA scrollbars
+     and form-control defaults. Light counterpart lives on html in @layer base. */
+  color-scheme: dark;
+  /* Midnight Aurora (DESIGN.md §4): indigo night sky, NOT the old purple-black
+     #0f0d14 — dark is "the same world at night". bg-soft/bg-cool double as the
+     ground-gradient endpoints for solid-color fallbacks. */
+  --color-bg-soft: #0b1020;
+  --color-changelog-strong: var(--color-brand-primary);
+  --color-bg-cool: #101632;
+  --color-ink: #eef0f6;
+  --color-ink-muted: #99a0b8;
+  --color-status-waiting: #f0bb63;
+  /* L2 card at night: near-transparent white over the night sky + cool violet
+     border; the 1px inner light edge rides on --shadow-list (below).
+     Below 0.07 the slab barely exists against the night ground (DESIGN.md
+     §14.4, iOS-27 direction is *more* contrast, not less). */
+  --color-glass-card: rgba(255, 196, 160, 0.09);
+  --color-glass-scrim: rgba(3, 7, 18, 0.5);
+  --color-glass-border: rgba(255, 214, 190, 0.16);
+  --color-hairline: var(--color-glass-border);
+  --color-glass-panel: rgba(9, 13, 27, 0.58);
+  --color-surface-inset: rgba(255, 255, 255, 0.04);
+  --color-panel-card: #131a31;
+  /* 后台柱色的夜档，对夜卡 #131a31 验过（消息四段 --pairs all，注册单独）。
+     发图在夜里从橙红换成玫红：夜卡上橙红与视频的金在 deutan 下并成一色。 */
+  --color-chart-message: #2a92c2;
+  --color-chart-image-out: #e0566e;
+  --color-chart-image-in: #9b7cf2;
+  --color-chart-video: #a39000;
+  --color-chart-signup: #e0518e;
+  --color-ground-from: #0b1020;
+  --color-ground-via: #0e1428;
+  --color-ground-to: #101632;
+  --color-landing-ground: #08163b;
+  --color-pink-tint: rgba(255, 100, 173, 0.15);
+  --color-pink-tint-ink: #ffb1d3;
+  --color-heat-tint-ink: #c9b8ff;
+  --color-rel-love: #ffb1d3;
+  --color-rel-bond: #c9b8ff;
+  --color-rel-ex: #b99db0;
+  --color-rel-cold: #7cd3f0;
+  --color-wordmark-sup: #ff64ad;
+  --heat-tint: linear-gradient(90deg, rgba(255, 100, 173, 0.24), rgba(139, 92, 246, 0.26));
+  --date-wash:
+    radial-gradient(75% 55% at 50% 0%, rgba(139, 92, 246, 0.15), transparent 72%),
+    radial-gradient(60% 50% at 0% 70%, rgba(255, 100, 173, 0.10), transparent 72%),
+    radial-gradient(70% 60% at 100% 100%, rgba(139, 92, 246, 0.13), transparent 72%);
+  --color-refuse-ink: #fb7185;
+  --color-success: #16a34a;
+  --color-success-ink: #4ade80;
+  --color-danger-ink: #f87171;
+  --color-azure-tint-ink: #7cd3f0;
+  --aurora-pink: rgba(255, 100, 173, 0.13);
+  /* Brightened azure pigment for the dark wash ONLY (brand-secondary itself is
+     unchanged) — #1f9fce at these alphas vanishes on the night ground. */
+  --aurora-azure: rgba(77, 184, 221, 0.11);
+  --aurora-violet: rgba(139, 92, 246, 0.12);
+  --shadow-soft:
+    0 10px 28px rgba(0, 0, 0, 0.34),
+    0 2px 6px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-glow:
+    0 16px 36px rgba(0, 0, 0, 0.46),
+    0 4px 10px rgba(0, 0, 0, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  /* + inset light edge (was absent): glass-card uses dark:shadow-list, and the
+     DESIGN.md dark L2 spec includes the 1px inner light. */
+  --shadow-list:
+    0 1px 2px rgba(0, 0, 0, 0.30),
+    0 6px 14px rgba(0, 0, 0, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-aero:
+    0 1px 2px rgba(0, 0, 0, 0.30),
+    0 10px 28px rgba(0, 0, 0, 0.32);
+  --shadow-aero-hover:
+    0 1px 2px rgba(0, 0, 0, 0.30),
+    0 14px 32px rgba(0, 0, 0, 0.42);
+  --shadow-aero-float:
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    0 30px 80px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  /* Night Aero: a lighter peach slab, warm like the landing cards. */
+  --aero-fill: rgba(255, 196, 160, 0.09);
+  --aero-line: rgba(255, 214, 190, 0.16);
+  --aero-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0) 42%);
+  --aero-body: rgba(14, 20, 40, 0.72);
+  --aero-body-menu: rgba(14, 20, 40, 0.55);
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+/* The Aero plate (DESIGN.md §19) — what every glass-* surface shares: its own
+   stacking context and one top sheen painted UNDER the content. The sheen is a
+   ::before at z-index:-1 inside the host's stacking context, so consumers never
+   need `relative z-1` on their content. A building block for the utilities
+   below, not a class for call sites. */
+@utility aero-plate {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--aero-sheen);
+  }
+}
+
+/* G2 / A2 card — the "thing" surface. One fill, one 1px line, one top sheen,
+   neutral shadow, NO blur: a card has no traffic (§14.2 ②). */
+@utility glass-card {
+  @apply border rounded-3xl aero-plate;
+  background-color: var(--aero-fill);
+  border-color: var(--aero-line);
+  box-shadow: var(--shadow-aero);
+}
+
+/* ── Accessibility floor (§14.6). Unlayered so these beat the utilities layer. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-card {
+    background-color: #fff;
+  }
+  /* An opaque plate keeps no sheen: white-on-white gradient reads as a smear. */
+  .glass-card::before {
+    content: none;
+  }
+  .theme-dark .glass-card {
+    background-color: var(--color-bg-cool);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass-card {
+    border: 1px solid rgba(31, 41, 55, 0.38);
+  }
+  .theme-dark .glass-card {
+    border-color: rgba(238, 240, 246, 0.42);
+  }
+  /* 面内的发丝线加重到 45% 的墨，滚动条滑块换成墨色。每个声明了 --color-hairline 的主题块都要在
+     这里再写一次：var() 在声明它的那一层解析，各主题用各自的墨。 */
+  :root,
+  .theme-dark {
+    --color-hairline: color-mix(in oklab, var(--color-ink) 45%, transparent);
+    scrollbar-color: var(--color-ink) transparent;
+  }
+}
+
+/* 按下反馈（DESIGN.md §21）：共享按钮按下时缩到 96%，120ms 缓出；要求减少动效的设备上没有。
+   过渡只在按下态里声明，所以不改控件自己的 transition 列表；松开时按控件原有的过渡回弹。
+   列表行与卡片不用它。 */
+@utility press {
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled) {
+      scale: 0.96;
+      transition-property: scale;
+      transition-duration: 120ms;
+      transition-timing-function: ease-out;
+    }
+  }
+}
+
+/* Pink fill takes on-brand (cream, theme-invariant) text, never ink and never
+   bg-soft — ink is muddy on pink by day, and bg-soft IS ink by night (§7). */
+@utility btn-primary {
+  @apply inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-brand-primary text-on-brand font-medium hover:shadow-glow transition press;
+}
+
+@utility btn-secondary {
+  @apply inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-white/80 text-ink border border-ink/10 hover:bg-white transition press;
+}
+
+@utility pill {
+  @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/80 text-ink border border-ink/10;
+}
+
+@utility pill-active {
+  @apply bg-brand-primary text-on-brand border-transparent;
+}
+
+@layer base {
+  html, body {
+    @apply bg-bg-soft text-ink antialiased;
+  }
+  /* Declared appearance for UA-drawn surfaces (Safari's status-bar/toolbar
+     chrome, scrollbars, form controls). .theme-dark overrides to dark — its
+     unlayered rule beats this @layer base one, and the pre-paint script in
+     app.vue puts the class on <html> itself. */
+  html {
+    color-scheme: light;
+  }
+
+  /* 滚动条跟主题（DESIGN.md §21）：轨道透明，滑块是次要文字色。不写 scrollbar-width：浮在内容上的
+     细条（macOS、手机）保持系统的样子。scrollbar-color 继承的是算好的颜色，主题类又会挂在包裹层上，
+     所以每个主题根各声明一次。 */
+  :root, .theme-dark {
+    scrollbar-color: var(--color-ink-muted) transparent;
+  }
+
+  /* 控件上的快速连点不触发双击放大；双指缩放与滚动照旧。自己处理手势的元素
+     显式声明 touch-action。 */
+  a, button, label, summary, input, select, textarea, [role='button'] {
+    touch-action: manipulation;
+  }
+
+  /* 焦点环（DESIGN.md §2、§21）：贴着控件一圈地色、外面一圈品牌蓝，各 2px，键盘聚焦就画，不看设备。
+     全站只有这一份配方。蓝圈是 outline；地色圈是 Tailwind 自己的 --tw-ring-offset-shadow，并进
+     控件已有的 Tailwind 阴影（shadow-* / ring-* 的 box-shadow 都按这组变量拼）。components 层手写
+     box-shadow 的控件会盖掉地色圈，蓝圈照画。
+     tabindex="-1" 的聚焦目标（弹层容器、换步骤的标题）不在这里。选单里的 option / menuitem 有自己的
+     高亮，也不在这里。 */
+  :where(
+    a, button, input, select, textarea, summary, [tabindex='0'],
+    [role='button'], [role='link'], [role='checkbox'], [role='radio'], [role='switch'], [role='tab'],
+    [role='slider'], [role='spinbutton'], [role='combobox'], [role='searchbox'], [role='textbox']
+  ):focus-visible {
+    outline: 2px solid var(--color-brand-secondary);
+    outline-offset: 2px;
+    --tw-ring-offset-shadow: 0 0 0 2px var(--color-bg-soft);
+    box-shadow:
+      var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+  }
+
+  /* 折成多行的标题各行排得差不多长。 */
+  :where(h1, h2, h3) {
+    text-wrap: balance;
+  }
+
+  /* 读 500 是地板：没写字重的文字（说明段、正文）就是读档，靠继承拿到。
+     No synthesized bold, anywhere. FONTS.md §3: 按钮 700 / 名 800 degrade to
+     the 600 face when the Noto sans face is missing (PingFang tops out at 600)
+     — that only holds if the browser is forbidden from faking one. Weight
+     only; italic synthesis stays on. */
+  body {
+    font-weight: var(--font-weight-normal);
+    font-synthesis-weight: none;
+  }
+
+  /* Per-locale --font-sans override. SC and HK share Han code points with
+     region-specific glyphs, so one stack would always resolve to the first (SC)
+     family. :lang(zh) needs no entry — SC is already the default in @theme. */
+  :lang(zh-Hant) {
+    --font-sans: Inter, 'Noto Sans HK', 'Noto Sans SC', system-ui, sans-serif;
+  }
+}
