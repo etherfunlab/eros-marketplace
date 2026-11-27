@@ -1,0 +1,56 @@
+{
+  "upstream": "https://github.com/etherfunlab/workflow.git",
+  "commit": "62ff69f13b1c45af7fad36293b568078a5a2f8bf",
+  "adopted_at": "2026-11-28",
+  "language": "zh",
+  "agent": "claude-code",
+  "skills_scope": "user",
+  "modules": {
+    "templates/base": {
+      "files": ["AGENTS.md", "CLAUDE.md"],
+      "skipped": ["docs/superpowers/specs/.gitkeep and docs/superpowers/plans/.gitkeep: both directories already hold files"]
+    },
+    "templates/frontend": {
+      "files": ["LOCALE.md", "RELEASE.md", "WRITER.md", "AGENTS.md#Frontend"],
+      "skipped": [
+        "DESIGN.md, FONTS.md, GRID.md: the target already had them",
+        "Verifying bullet on comparing the failing end-to-end test names of base and branch: the engineering rule on comparing failing test names is broader and is kept",
+        "third-party skill modern-web-guidance: the owner installs it themselves"
+      ]
+    },
+    "engineering": {
+      "files": ["AGENTS.md#Engineering"]
+    },
+    "carriers": {
+      "files": ["AGENTS.md#Carriers"]
+    },
+    "rules-files": {
+      "files": [".claude/rules/rules-files.md"],
+      "skipped": ["rule 2, delete cleanly (no tombstones): the engineering rule of the same name is broader and always loaded"]
+    },
+    "writing": {
+      "files": [".claude/rules/writing.md", "WRITING.md"]
+    },
+    "publish": {
+      "files": [
+        "~/.claude/skills/doc-publish/",
+        "~/.claude/skills/doc-fact-check/",
+        "~/.claude/skills/doc-polish/",
+        "~/.claude/skills/doc-review/",
+        "~/.claude/skills/ui-copy-gemini/"
+      ],
+      "skipped": ["skills doc-publish, doc-fact-check, doc-polish, doc-review, ui-copy-gemini: kept the existing ones at ~/.claude/skills/; nothing installed into the repository"]
+    },
+    "review": {
+      "files": ["~/.claude/skills/codex-review/"],
+      "skipped": ["skill codex-review: kept the existing one at ~/.claude/skills/codex-review/, which differs from upstream"]
+    },
+    "checkup": {
+      "files": ["~/.claude/skills/rules-checkup/", "~/.claude/hooks/checkup-reminder.sh"],
+      "skipped": [
+        "skill rules-checkup: kept the existing one at ~/.claude/skills/rules-checkup/",
+        "hook checkup-reminder.sh: accepted; already installed and registered for SessionStart in ~/.claude/settings.json, nothing written"
+      ]
+    }
+  }
+}
