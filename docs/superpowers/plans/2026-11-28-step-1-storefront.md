@@ -23,7 +23,7 @@
 - Every response carries `X-Robots-Tag: noindex, nofollow`. No `robots.txt` disallow: a crawler that cannot fetch a page never sees the header.
 - Locales `zh` (default, unprefixed), `en`, `zh-hant`; strategy `prefix_except_default`; fallback `zh-hant → zh → en`, everything else `→ en`. Copy sources are `zh` and `en`.
 - Font weights 500 / 600 / 700 / 800 only, per FONTS.md.
-- Look and copy are the owner's to judge. No test asserts a visual value or a wording. Tasks 3, 8 and 10 stop for the owner where marked **Owner gate**.
+- Look and copy are the owner's to judge. No test judges how something looks or reads. Mechanical guards against banned values (raw colours, banned weights, copy gates) are allowed, as `AGENTS.md` describes them. Tasks 3, 8 and 10 stop for the owner where marked **Owner gate**.
 - Paid external APIs (copy drafting, image generation) run one round, then stop for the owner.
 - KISS: no admin page, no session, no orders or tickets tables, no sign-in or purchase button in this step.
 
@@ -406,7 +406,7 @@ it('Kenji and Miel are adult listings, Aria is not', () => {
 
 - [ ] **Step 3: Set up i18n** as S12 does, with the values in Global Constraints: `baseUrl: 'https://market.eros3.ai'`, locale cookie `market_locale`, lazy locale files under `i18n/locales`.
 
-- [ ] **Step 4: Copy.** Keys whose meaning is unchanged take their `zh`, `en` and `zh-hant` text from S8: the six `toolbar.*` keys, `empty`, `detail.about_heading`. Every other key is new: draft it the way `WRITER.md` says, one round, and **stop** for the owner to choose. `detail.byoc_limits` states that a card opened through BYOC has no voice, group chat, life events or dates. `detail.nsfw_notice` states that the buyer's eros3.ai account must allow adult content.
+- [ ] **Step 4: Copy.** Keys whose meaning is unchanged take their `zh`, `en` and `zh-hant` text from S8: the six `toolbar.*` keys, `empty`, `detail.about_heading`. Every other key is new: draft it the way `WRITER.md` says, one round; the agent picks one per key by `LOCALE.md`. Steps 3 and 4 run before Step 1, so the mock shows the chosen copy and the owner can send any of it back there. `detail.byoc_limits` states that a card opened through BYOC has no voice, group chat, life events or dates. `detail.nsfw_notice` states that the buyer's eros3.ai account must allow adult content.
 
 - [ ] **Step 5: Verify** — the three locale files have identical key sets (`bun -e` one-liner comparing flattened keys, or the gate `LOCALE.md` installs); hygiene command prints nothing.
 
