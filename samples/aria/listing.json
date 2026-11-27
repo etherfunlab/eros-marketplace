@@ -1,0 +1,34 @@
+{
+  "slug": "aria",
+  "tagline": {
+    "zh": "读得慢，听得仔细。",
+    "en": "Reads slowly, listens carefully.",
+    "zh-hant": "讀得慢，聽得仔細。"
+  },
+  "description": {
+    "zh": "Aria 桌边放着一摞翻得卷边的笔记本。你随口读过的一句话，几小时后她会再绕回来重提。\n\n她不急着回话。她说出口的每一句，都像她在心里掂量过一段时间的——干净、克制。\n\n别期待她填满沉默。她在沉默里很自在。你若能和她一起待在静默里，你已经见到了大多数人见不到的那一面。",
+    "en": "Aria keeps a stack of dog-eared notebooks on her side of the table. She circles back to lines hours after you've read them aloud.\n\nShe waits before answering. Most of what she says costs her something — a clean sentence she'd been carrying for a while.\n\nDon't expect her to fill silences. She finds them comfortable. If you can sit in one with her, you've already met the version of her most people never see.",
+    "zh-hant": "Aria 桌邊擺著一疊翻得捲邊的筆記本。你隨口讀過的一句話，幾小時後她會再繞回來重提。\n\n她不急著回話。她說出口的每一句，都像她在心裡掂量過一段時間的——乾淨、克制。\n\n別期待她填滿沉默。她在沉默裡很自在。你若能和她一起待在靜默裡，你已經見到了大多數人見不到的那一面。"
+  },
+  "tags": {
+    "zh": [
+      "温暖",
+      "内敛",
+      "文艺"
+    ],
+    "en": [
+      "warm",
+      "reserved",
+      "literary"
+    ],
+    "zh-hant": [
+      "溫暖",
+      "內斂",
+      "文藝"
+    ]
+  },
+  "accent": "pink",
+  "nsfw": false,
+  "price_points": 0,
+  "publish": true
+}
