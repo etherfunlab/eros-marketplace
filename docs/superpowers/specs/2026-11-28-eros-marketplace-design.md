@@ -165,7 +165,9 @@ market's server, and no table is readable by a client key.
 
 - `listings` — slug, tagline, tags, description, cover image, `accent` (which
   gradient the cover sits on), `nsfw`, `price_points`, `published_at`
-  (null = draft), and the card itself as JSON. The name shown is
+  (null = draft), and the card itself as JSON. Tagline, description and tags
+  are stored per language; Simplified Chinese and English are required, and a
+  missing language falls back the way interface copy does. The name shown is
   the card's `data.name`; it is not stored twice. The server never selects the
   card column for a public response.
 - `orders` — listing (foreign key), `buyer_subject`, `payment_id`, `paid_at`.
@@ -222,8 +224,9 @@ Builder's calls unless marked.
 ## 8. Order of work
 
 1. **This repository:** git and GitHub repository, MIT licence, workflow,
-   design documents, the three pages on the ported styles, database, listing
-   script, sample cards, free download. Sign-in and purchase buttons are
+   design documents, the grid and detail pages on the ported styles, database,
+   listing script, sample cards, free download. `/library` arrives with
+   sign-in in step 2. Sign-in and purchase buttons are
    absent until step 2. Deployed at market.eros3.ai but not public *(owner's
    decision)*: search engines are told not to index it and eros3.ai does not
    link to it, until import works at the end of step 3.

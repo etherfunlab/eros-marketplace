@@ -1,0 +1,2 @@
+# Local-only notes: private paths that must not enter this public repository.
+*.local.md
