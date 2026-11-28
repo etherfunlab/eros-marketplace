@@ -1,0 +1,14 @@
+{
+  "toolbar": {
+    "all": "全部",
+    "recent": "最新上架",
+    "search_placeholder": "按名字或特征搜索",
+    "sort_recent": "最新",
+    "sort_price_asc": "价格 ↑",
+    "sort_price_desc": "价格 ↓"
+  },
+  "empty": "暂无角色——稍后再看。",
+  "detail": {
+    "about_heading": "关于这个角色"
+  }
+}

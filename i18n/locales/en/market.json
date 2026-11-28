@@ -1,0 +1,14 @@
+{
+  "toolbar": {
+    "all": "All",
+    "recent": "Recently added",
+    "search_placeholder": "Search by name or trait",
+    "sort_recent": "Recent",
+    "sort_price_asc": "Price ↑",
+    "sort_price_desc": "Price ↓"
+  },
+  "empty": "No characters yet — check back soon.",
+  "detail": {
+    "about_heading": "About this character"
+  }
+}

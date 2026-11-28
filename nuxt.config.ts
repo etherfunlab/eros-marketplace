@@ -2,13 +2,14 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import { defineNuxtConfig } from 'nuxt/config'
+import { DEFAULT_LOCALE, LOCALES } from './i18n/locales'
 
 /** FONTS.md §1 的四档，从样式表的 `--font-weight-*` 读出来，不在这里另写一份。 */
 const FONT_WEIGHTS = [...readFileSync(join(import.meta.dirname, 'app/assets/css/tailwind.css'), 'utf8')
   .matchAll(/--font-weight-[\w-]+:\s*(\d+);/g)].map(m => Number(m[1]))
 
-/** Locale URL prefixes; the default locale (zh) is unprefixed. */
-export const LOCALE_PREFIXES = ['', '/en', '/zh-hant']
+/** Locale URL prefixes, from the locale list; the default locale is unprefixed. */
+export const LOCALE_PREFIXES = LOCALES.map(({ code }) => code === DEFAULT_LOCALE ? '' : `/${code}`)
 
 type Rule = Record<string, unknown>
 
@@ -30,8 +31,23 @@ export default defineNuxtConfig({
       { name: 'Inter', provider: 'google', weights: FONT_WEIGHTS },
     ],
   },
-  // Explicit so the module does not warn on every start; the locale setup comes later.
   i18n: {
+    vueI18n: './i18n.config.ts',
+    // Origin of the hreflang and canonical links the module emits; they always point at production.
+    baseUrl: 'https://market.eros3.ai',
+    defaultLocale: DEFAULT_LOCALE,
+    strategy: 'prefix_except_default',
+    locales: [...LOCALES],
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'market_locale',
+      cookieSecure: true,
+      redirectOn: 'root',
+      fallbackLocale: 'en',
+      alwaysRedirect: false,
+    },
+    lazy: true,
+    langDir: 'locales',
     bundle: { optimizeTranslationDirective: false },
   },
   vite: {
