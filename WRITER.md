@@ -11,7 +11,7 @@
 | 新功能的界面文案，源 locale | Gemini 起草候选 | agent 按 `LOCALE.md` 为每个 key 选一个 | `ui-copy-gemini` skill |
 | 发布说明，源 locale | TODO:（例如 Gemini 起草，codex 润色） | 人读过草稿 | `RELEASE.md` §6 |
 | 法律文本 | TODO:（例如 codex） | 人读过草稿 | §4 |
-| 由某个源转换而来的 locale（例如由 zh 转出的 zh-Hant），上面各类都算 | TODO: 转换工具 | TODO: 它必须通过的闸门 | TODO: |
+| 由某个源转换而来的 locale（例如由 zh 转出的 zh-Hant），上面各类都算 | OpenCC 香港变体，由 `zh` 转出 `zh-hant` | key 与 `zh` 一致、`{token}` 保留（`i18n/locales.test.ts`） | 把 `zh` 里新增或改过的 key 的文本交给 `opencc -c s2hk`，输出原样写入 `zh-hant` |
 | 界面文案与发布说明的翻译 locale | TODO:（例如 codex 负责一组语言，另一个模型的 subagent 负责其余） | 写回校验器（`LOCALE.md` §8） | `LOCALE.md` §6 |
 | 已发布界面文案的小改动，源 locale | agent | PR review | 直接编辑，遵循 `LOCALE.md` |
 
