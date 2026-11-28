@@ -38,14 +38,9 @@ export default defineNuxtConfig({
     defaultLocale: DEFAULT_LOCALE,
     strategy: 'prefix_except_default',
     locales: [...LOCALES],
-    detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: 'market_locale',
-      cookieSecure: true,
-      redirectOn: 'root',
-      fallbackLocale: 'en',
-      alwaysRedirect: false,
-    },
+    // The root is cached (routeRules), and a cached page cannot vary per visitor:
+    // `/` always renders zh; en and zh-hant are reached by their prefixes.
+    detectBrowserLanguage: false,
     lazy: true,
     langDir: 'locales',
     bundle: { optimizeTranslationDirective: false },
