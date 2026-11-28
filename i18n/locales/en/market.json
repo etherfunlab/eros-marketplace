@@ -1,4 +1,6 @@
 {
+  "title": "Character card market",
+  "subtitle": "Get character cards here and open them in Eros³.",
   "toolbar": {
     "all": "All",
     "recent": "Recently added",
@@ -8,7 +10,23 @@
     "sort_price_desc": "Price ↓"
   },
   "empty": "No characters yet — check back soon.",
+  "card": {
+    "free": "Free",
+    "points": "{n} pts",
+    "nsfw": "18+"
+  },
   "detail": {
-    "about_heading": "About this character"
+    "about_heading": "About this character",
+    "price_label": "Price",
+    "download": "Download card",
+    "nsfw_notice": "Your Eros³ account must allow adult content to open this card.",
+    "byoc_heading": "What BYOC doesn't include",
+    "byoc_limits": "Cards opened in Eros³ through BYOC don't include voice, group chat, life events, or dates."
+  },
+  "seo": {
+    "index_title": "Character card market — Eros³",
+    "index_description": "Search character cards by name or trait. Download free cards or get more with Eros Points to open in Eros³.",
+    "detail_title": "{name} character card — Eros³",
+    "detail_description": "View {name}'s profile and get this character card to open in Eros³."
   }
 }

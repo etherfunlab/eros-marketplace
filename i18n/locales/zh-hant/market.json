@@ -1,4 +1,6 @@
 {
+  "title": "角色卡市場",
+  "subtitle": "獲取角色卡，在 Eros³ 中直接打開。",
   "toolbar": {
     "all": "全部",
     "recent": "最新上架",
@@ -8,7 +10,23 @@
     "sort_price_desc": "價格 ↓"
   },
   "empty": "暫無角色——稍後再看。",
+  "card": {
+    "free": "免費",
+    "points": "{n} pts",
+    "nsfw": "成人"
+  },
   "detail": {
-    "about_heading": "關於這個角色"
+    "about_heading": "關於這個角色",
+    "price_label": "價格",
+    "download": "下載角色卡",
+    "nsfw_notice": "你的 Eros³ 賬號需開啓成人內容權限，才能打開此角色卡。",
+    "byoc_heading": "BYOC 功能限制",
+    "byoc_limits": "通過 BYOC 導入 Eros³ 的角色卡不支持語音、羣聊、生活事件和約會。"
+  },
+  "seo": {
+    "index_title": "角色卡市場 — Eros³",
+    "index_description": "按名字或特徵查找角色卡。免費下載或用 Eros Points 獲取，隨時帶入 Eros³ 開啓對話。",
+    "detail_title": "{name} 角色卡 — Eros³",
+    "detail_description": "查看 {name} 的角色介紹並獲取角色卡，導入 Eros³ 即可開啓對話。"
   }
 }
