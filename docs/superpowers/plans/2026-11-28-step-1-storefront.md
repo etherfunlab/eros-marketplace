@@ -404,7 +404,7 @@ it('Kenji and Miel are adult listings, Aria is not', () => {
 
 - [ ] **Step 2: Stop.** The owner picks. Apply the picks to the mock, republish, and wait for the owner's yes on the result.
 
-- [ ] **Step 3: Set up i18n** as S12 does, with the values in Global Constraints: `baseUrl: 'https://market.eros3.ai'`, locale cookie `market_locale`, lazy locale files under `i18n/locales`.
+- [ ] **Step 3: Set up i18n** as S12 does, with the values in Global Constraints: `baseUrl: 'https://market.eros3.ai'`, lazy locale files under `i18n/locales`. Browser-language detection is off and there is no locale cookie: the root is cached at the edge and cannot vary by visitor, so `/` always renders `zh`.
 
 - [ ] **Step 4: Copy.** Keys whose meaning is unchanged take their `zh`, `en` and `zh-hant` text from S8: the six `toolbar.*` keys, `empty`, `detail.about_heading`. Every other key is new: draft it the way `WRITER.md` says, one round; the agent picks one per key by `LOCALE.md`. Steps 3 and 4 run before Step 1, so the mock shows the chosen copy and the owner can send any of it back there. `detail.byoc_limits` states that a card opened through BYOC has no voice, group chat, life events or dates. `detail.nsfw_notice` states that the buyer's eros3.ai account must allow adult content.
 
