@@ -56,7 +56,8 @@ try {
   }, { onConflict: 'slug' })
   if (error) throw new Error(`saving ${meta.slug}: ${error.message}`)
 
-  console.log(`${meta.slug}: ${meta.publish ? 'published' : 'saved, not published'}`)
+  const outcome = meta.publish ? 'published' : existing.data?.published_at ? 'saved and unpublished' : 'saved, not published'
+  console.log(`${meta.slug}: ${outcome}`)
 }
 catch (error) {
   console.error(error instanceof Error ? error.message : error)

@@ -1,6 +1,6 @@
 # Sample listings
 
-Three free listings, `aria`, `kenji` and `miel`, for a fork to show on first run. `kenji` and `miel` are adult listings (`nsfw: true`); `aria` is not.
+Three free listings, `aria`, `kenji` and `miel`, for a fork to show on first run. All three are adult listings (`nsfw: true`).
 
 Each directory holds the three files the listing script reads:
 

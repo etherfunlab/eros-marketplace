@@ -79,6 +79,15 @@ const isNonBlankList = (value: unknown): boolean => Array.isArray(value) && valu
 
 const fail = (error: string): MetaResult => ({ ok: false, error })
 
+/** A tag is rendered once per text, so a language cannot hold the same one twice. */
+function duplicateTagError(tags: Localized<string[]>): string | undefined {
+  for (const [language, list] of Object.entries(tags)) {
+    const duplicate = list.find((tag, i) => list.indexOf(tag) !== i)
+    if (duplicate !== undefined) return `tags.${language} holds "${duplicate}" more than once`
+  }
+  return undefined
+}
+
 /** zh and en are required; zh-hant is optional, but when present it must hold real text too. */
 function localizedError(field: string, value: unknown, valid: (item: unknown) => boolean, shape: string): string | undefined {
   if (!isObject(value)) return `${field} must be an object with zh and en`
@@ -102,6 +111,7 @@ export function validateListingMeta(input: unknown): MetaResult {
   const textError = localizedError('tagline', input.tagline, isNonBlank, 'a non-blank string')
     ?? localizedError('description', input.description, isNonBlank, 'a non-blank string')
     ?? localizedError('tags', input.tags, isNonBlankList, 'an array of non-blank strings')
+    ?? duplicateTagError(input.tags as Localized<string[]>)
   if (textError !== undefined) return fail(textError)
   if (typeof input.accent !== 'string' || !ACCENTS.includes(input.accent)) {
     return fail(`accent must be one of ${ACCENTS.join(', ')}`)

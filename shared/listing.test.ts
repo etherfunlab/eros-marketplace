@@ -54,6 +54,9 @@ it('accepts zh-hant text, an empty tag list, and every accent', () => {
   expect(validateListingMeta(withHant).ok).toBe(true)
   for (const accent of ['pink', 'cyan', 'violet']) expect(validateListingMeta({ ...meta(), accent }).ok).toBe(true)
 })
+it('accepts the same tag in two languages', () => {
+  expect(validateListingMeta({ ...meta(), tags: { zh: ['ENFP'], en: ['ENFP'], 'zh-hant': ['ENFP'] } }).ok).toBe(true)
+})
 it('accepts a slug with digits and inner hyphens, and a price above zero', () => {
   expect(validateListingMeta({ ...meta(), slug: '9-lives-cat', price_points: 300 }).ok).toBe(true)
 })
@@ -74,6 +77,9 @@ it.each([
   ['blank tag', { ...meta(), tags: { zh: ['c'], en: ['c', ' '] } }, 'tags.en'],
   ['non-string tag', { ...meta(), tags: { zh: ['c'], en: [1] } }, 'tags.en'],
   ['blank zh-hant tag', { ...meta(), tags: { zh: ['c'], en: ['c'], 'zh-hant': [''] } }, 'tags.zh-hant'],
+  ['duplicate zh tag', { ...meta(), tags: { zh: ['c', 'd', 'c'], en: ['c'] } }, 'tags.zh'],
+  ['duplicate en tag', { ...meta(), tags: { zh: ['c'], en: ['c', 'c'] } }, 'tags.en'],
+  ['duplicate zh-hant tag', { ...meta(), tags: { zh: ['c'], en: ['c'], 'zh-hant': ['c', 'c'] } }, 'tags.zh-hant'],
   ['unknown accent', { ...meta(), accent: 'green' }, 'accent'],
   ['negative price', { ...meta(), price_points: -1 }, 'price_points'],
   ['fractional price', { ...meta(), price_points: 1.5 }, 'price_points'],

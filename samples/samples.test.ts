@@ -37,10 +37,8 @@ it.each(slugs)('the cover of sample %s is a WebP file', (slug) => {
   expect(head.subarray(0, 4).toString('latin1')).toBe('RIFF')
   expect(head.subarray(8, 12).toString('latin1')).toBe('WEBP')
 })
-it('Kenji and Miel are adult listings, Aria is not', () => {
-  expect(listing('aria').nsfw).toBe(false)
-  expect(listing('kenji').nsfw).toBe(true)
-  expect(listing('miel').nsfw).toBe(true)
+it.each(slugs)('sample %s is an adult listing', (slug) => {
+  expect(listing(slug).nsfw).toBe(true)
 })
 it('each sample has its own accent', () => {
   expect(slugs.map(slug => listing(slug).accent)).toEqual(['pink', 'cyan', 'violet'])

@@ -28,7 +28,7 @@
     ]
   },
   "accent": "pink",
-  "nsfw": false,
+  "nsfw": true,
   "price_points": 0,
   "publish": true
 }
