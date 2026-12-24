@@ -26,7 +26,7 @@ export default defineNuxtConfig({
   },
   i18n: {
     vueI18n: './i18n.config.ts',
-    // Origin of the hreflang and canonical links the module emits; they always point at production.
+    // Origin for hreflang and canonical links. None are emitted: app.vue passes `seo: false`.
     baseUrl: 'https://market.eros3.ai',
     defaultLocale: DEFAULT_LOCALE,
     strategy: 'prefix_except_default',
@@ -37,6 +37,8 @@ export default defineNuxtConfig({
     lazy: true,
     langDir: 'locales',
     bundle: { optimizeTranslationDirective: false },
+    // By default the public runtime config, sent with every page, holds each locale file's absolute build path.
+    experimental: { generatedLocaleFilePathFormat: 'off' },
   },
   vite: {
     plugins: [tailwindcss()],

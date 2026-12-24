@@ -7,7 +7,8 @@ import { ACCENT_GRADIENT } from '~/utils/accentGradient'
 const { locale, t } = useI18n()
 const slug = String(useRoute().params.slug)
 
-const { data, error } = await useFetch(`/api/listings/${encodeURIComponent(slug)}`)
+// The database client retries on its own; a second round here would only delay the error page.
+const { data, error } = await useFetch(`/api/listings/${encodeURIComponent(slug)}`, { retry: 0 })
 if (error.value || !data.value) {
   throw createError({ statusCode: error.value?.statusCode ?? 500, statusMessage: error.value?.statusMessage, fatal: true })
 }

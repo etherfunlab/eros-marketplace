@@ -18,6 +18,8 @@ create table public.listings (
 
 alter table public.listings enable row level security;
 revoke all on public.listings from anon, authenticated;
+-- The secret key acts as service_role.
+grant select, insert, update, delete on public.listings to service_role;
 
 -- Covers are public: the page links them directly. Uploads use the secret key.
 insert into storage.buckets (id, name, public)

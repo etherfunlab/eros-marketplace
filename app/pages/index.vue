@@ -14,7 +14,8 @@ const filter = ref<MarketFilter>('all')
 const sort = ref<MarketSort>('recent')
 const search = ref('')
 
-const { data, error } = await useFetch('/api/listings')
+// The database client retries on its own; a second round here would only delay the error page.
+const { data, error } = await useFetch('/api/listings', { retry: 0 })
 // Never the empty state: that would say there are no characters.
 if (error.value || !data.value) {
   throw createError({ statusCode: error.value?.statusCode ?? 500, statusMessage: error.value?.statusMessage, fatal: true })
