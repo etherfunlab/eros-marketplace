@@ -1,12 +1,6 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import { defineNuxtConfig } from 'nuxt/config'
 import { DEFAULT_LOCALE, LOCALES } from './i18n/locales'
-
-/** FONTS.md §1 的四档，从样式表的 `--font-weight-*` 读出来，不在这里另写一份。 */
-const FONT_WEIGHTS = [...readFileSync(join(import.meta.dirname, 'app/assets/css/tailwind.css'), 'utf8')
-  .matchAll(/--font-weight-[\w-]+:\s*(\d+);/g)].map(m => Number(m[1]))
 
 /** Locale URL prefixes, from the locale list; the default locale is unprefixed. */
 export const LOCALE_PREFIXES = LOCALES.map(({ code }) => code === DEFAULT_LOCALE ? '' : `/${code}`)
@@ -24,11 +18,10 @@ export default defineNuxtConfig({
   css: ['~/assets/css/tailwind.css'],
   fonts: {
     families: [
-      // FONTS.md §1 的四档。不发更细的面：crisp 的浅玻璃面上 Inter 400 会掉进背景里，
-      // 而少了 400 面之后任何漏网的 400 请求都会就近落到读档，字体供给本身就是地板。
-      // CJK 字面不在这里：@nuxt/fonts 只加载 --font-sans 的第一个字族（Inter），
-      // Noto Sans SC / HK 由 app.vue 按 locale 链接 public/css/cjk/ 的生成物。
-      { name: 'Inter', provider: 'google', weights: FONT_WEIGHTS },
+      // 两个 Noto Sans 族由 public/css/cjk 自己供给（FONTS.md §3）；不关掉的话，
+      // 本模块见它们排在 --font-sans 首位，会另发一份 Google 的面。
+      { name: 'Noto Sans SC', provider: 'none' },
+      { name: 'Noto Sans HK', provider: 'none' },
     ],
   },
   i18n: {

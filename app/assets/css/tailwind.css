@@ -42,8 +42,8 @@
                                        the ground token — at night it is
                                        #0b1020, i.e. black ink on pink.       */
 
-  /* 状态色（非品牌色）：AI 尚未正常出字的状态族 —— 状态栏呼吸环 +
-     typing/thinking 气泡的 Sparkles。不进按钮 / CTA。 */
+  /* 状态色（非品牌色）：群聊还没定谁说话时的头像淡环、回合失败的感叹号、
+     奇遇的转圈。不进按钮 / CTA。 */
   --color-status-waiting: #e9a13b;
 
   /* 未读计数红（DESIGN.md §4）。iOS / Android 的通知计数就是红的，用户拿它跟
@@ -88,6 +88,9 @@
   --color-rel-bond: #6d3fe0;
   --color-rel-ex: #7f6272;
   --color-rel-cold: #156f90;
+  /* 关系线掉到零以下（engine 2.11.1 的 −2 档起，DESIGN.md §4）：底、描边与图标从 tier-low 派生，字用 tier-low-ink。 */
+  --color-tier-low: #64748b;
+  --color-tier-low-ink: #475569;
   /* 字标 Eros³ 的「3」（DESIGN.md §20）：白天 / 夜间品牌粉。 */
   --color-wordmark-sup: #ff64ad;
   /* 回执「拒绝」态（DESIGN.md §5 回执）：封的实底、tint 与线双主题同值；只有当墨用的
@@ -114,6 +117,19 @@
      是为实底按钮配白字调的，不能当墨用。值同 --color-chart-message，但这一支
      要进聊天线程（有夜间），所以在 .theme-dark 里也翻。 */
   --color-azure-tint-ink: #1a7fa5;
+
+  /* 聊天功能选单的键色（DESIGN.md §25.2）：标识色，不是状态色；双主题同值。
+     墨 = 键色按 --key-ink-keep 的比例混 --key-ink-mix：白天混黑、夜晚混白（在 .theme-dark 翻）。 */
+  --color-key-image: #1f9fce;
+  --color-key-gift: #f0463c;
+  --color-key-action: #8b5cf6;
+  --color-key-scene: #f59a0b;
+  --color-key-together: #19a974;
+  --color-key-give: #4f6ef7;
+  --color-key-date: #ff64ad;
+  --color-key-neutral: #8a90a2;
+  --key-ink-mix: #000;
+  --key-ink-keep: 78%;
 
   /* 聊天线程的单行行高：text-sm × leading-relaxed + py-2.5 + 1px 描边。
      气泡、打赏回执、通话回执三处共引 —— 一屏只允许有一种行高。 */
@@ -142,6 +158,11 @@
      backdrop-blur-xl), generalized, plus the saturate it was missing. The old
      0.42 was too sheer to carry text once anything moved underneath. */
   --color-glass-panel: rgba(250, 249, 253, 0.62);
+  /* A0 纱的地色与三档不透明度：底下、45% 高处、顶（DESIGN.md §19.2）。地色夜晚翻一次。 */
+  --veil-base: #faf9fd;
+  --veil-bottom: 90%;
+  --veil-mid: 74%;
+  --veil-top: 42%;
   /* Quiet inset surface for inputs / search fields / filter capsules
      (DESIGN.md §7). */
   --color-surface-inset: rgba(255, 255, 255, 0.55);
@@ -159,30 +180,19 @@
      the pixels follow it. */
   --color-landing-ground: #fee9ec;
 
-  /* Inter for Latin, Noto Sans <region> for CJK, platform sans as the floor.
-     The regional face is what makes FONTS.md §1's four tiers real: PingFang
-     tops out at 600 and YaHei only ships 300/400/700, so on system fonts alone
-     500/600/700/800 collapse into two rendered weights. Only the active locale's
-     face is loaded (app.vue), so naming SC here is inert on /en (which loads
-     no CJK face) and on /zh-hant (which overrides it in @layer base). */
-  --font-sans: Inter, 'Noto Sans SC', system-ui, sans-serif;
-  /* 门面字体：聊天列表、消息气泡、聊天状态栏角色名，以及 app 侧栏与手机抽屉走
-     原生系统 UI 字体，不走 Noto（FONTS.md §3 门面条，理由与名单在那里）。
-     **刻意不按 :lang() 分区** —— `system-ui` 自己会按
-     文档语言解析到该平台该语系的 UI 字面（macOS PingFang SC/TC、Windows
-     YaHei/JhengHei、Android Noto CJK），这正是用系统字体换来的东西之一：
-     区域分区表不用再维护第二份。后面几项只是给 `system-ui` 解析不到的老浏览器
-     兜底，顺序与它自己的解析顺序一致。 */
-  --font-sans-native: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  /* 系统 UI 字体（FONTS.md §3）。中文语系在下面按 :lang() 把各自的 Noto Sans 族放到最前，
+     那一族只含中日韩区段，并逐档先用系统字面。这里不写 Noto 名：英文页不加载它的 CSS，
+     写了会命中访客自己装的那份，把西文一起带走。'Segoe UI' 排在 system-ui 前，因为中文
+     Windows 的 system-ui 是雅黑。改这一串要连带改下面两条 :lang()。 */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
 
   /* FONTS.md §1 的四档钉在这里，不在调用点。utility 名与档位一一对应：
        font-normal = 读 500 · font-medium = 点 600 · font-semibold = 按钮 700 ·
        font-bold = 名 800
      整条 scale 比 Tailwind 默认高一档 —— crisp 的浅玻璃面吃墨量，400 会掉进
-     背景里（拉丁字比 CJK 更明显，Inter 400 尤其）。改这四行等于改全站：
-     nuxt.config.ts 的 Inter 字面与 scripts/download-cjk-fonts.mjs 的 CJK 字面
-     都从这四行读字重。删掉这块会静默退回 Tailwind 默认，页面不会报任何错。 */
+     背景里（拉丁字比 CJK 更明显）。改这四行等于改全站，改完要重跑
+     `bun run fonts:cjk`：scripts/download-cjk-fonts.mjs 的各档从这四行读字重。
+     删掉这块会静默退回 Tailwind 默认，页面不会报任何错。 */
   --font-weight-normal: 500;
   --font-weight-medium: 600;
   --font-weight-semibold: 700;
@@ -220,8 +230,11 @@
     0 2px 8px rgba(15, 23, 42, 0.1),
     0 30px 80px rgba(15, 23, 42, 0.18);
 
-  /* 全站通用的进场曲线（DESIGN.md §21）；出场用 Tailwind 自带的 --ease-in。 */
+  /* 全站通用的进场曲线（DESIGN.md §21）；出场用 Tailwind 自带的 --ease-in。
+     --ease-pop 是选单键的圆升起（略过冲），--ease-grow 是次面板长出来（§25.1、§25.3）。 */
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-grow: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* Aurora wash pigments (page-level light, DESIGN.md §2 Aurora). Plain custom
@@ -233,6 +246,15 @@
   --aurora-pink: rgba(255, 100, 173, 0.07);
   --aurora-azure: rgba(31, 159, 206, 0.055);
   --aurora-violet: rgba(139, 92, 246, 0.05);
+  /* Landing sky (DESIGN.md §9.2): the layer below the hero. Two mid colours of the vertical
+     gradient (both ends are landing-ground), three washes, and the stars — none by day.
+     Night values live in .theme-dark. Same ceiling: any single wash ≤ 0.15 alpha. */
+  --landing-sky-1: #f8ecf7;
+  --landing-sky-2: #edf0fc;
+  --landing-wash-pink: rgba(255, 100, 173, 0.12);
+  --landing-wash-azure: rgba(31, 159, 206, 0.12);
+  --landing-wash-violet: rgba(139, 92, 246, 0.10);
+  --landing-stars: none;
   /* Aero face (DESIGN.md §19): one fill, one 1px line, one top sheen that dies
      at 42% of the plate. Plain properties: consumed by the glass-* utilities. */
   --aero-fill: rgba(255, 255, 255, 0.70);
@@ -281,6 +303,7 @@
   --color-glass-border: rgba(255, 214, 190, 0.16);
   --color-hairline: var(--color-glass-border);
   --color-glass-panel: rgba(9, 13, 27, 0.58);
+  --veil-base: #090d1b;
   --color-surface-inset: rgba(255, 255, 255, 0.04);
   --color-panel-card: #131a31;
   /* 后台柱色的夜档，对夜卡 #131a31 验过（消息四段 --pairs all，注册单独）。
@@ -301,6 +324,8 @@
   --color-rel-bond: #c9b8ff;
   --color-rel-ex: #b99db0;
   --color-rel-cold: #7cd3f0;
+  --color-tier-low: #8a97b0;
+  --color-tier-low-ink: #b9c2d6;
   --color-wordmark-sup: #ff64ad;
   --heat-tint: linear-gradient(90deg, rgba(255, 100, 173, 0.24), rgba(139, 92, 246, 0.26));
   --date-wash:
@@ -312,11 +337,24 @@
   --color-success-ink: #4ade80;
   --color-danger-ink: #f87171;
   --color-azure-tint-ink: #7cd3f0;
+  --key-ink-mix: #fff;
+  --key-ink-keep: 62%;
   --aurora-pink: rgba(255, 100, 173, 0.13);
   /* Brightened azure pigment for the dark wash ONLY (brand-secondary itself is
      unchanged) — #1f9fce at these alphas vanishes on the night ground. */
   --aurora-azure: rgba(77, 184, 221, 0.11);
   --aurora-violet: rgba(139, 92, 246, 0.12);
+  --landing-sky-1: #0b2256;
+  --landing-sky-2: #141a4f;
+  --landing-wash-pink: rgba(255, 100, 173, 0.15);
+  --landing-wash-azure: rgba(77, 184, 221, 0.14);
+  --landing-wash-violet: rgba(139, 92, 246, 0.15);
+  /* Three star tiles — small dim, brighter, a few with a halo. Their periods differ, so the
+     repeat never lines up. */
+  --landing-stars:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='311' height='433'%3E%3Cg fill='%23d6e4ff' fill-opacity='.62'%3E%3Ccircle cx='23' cy='41' r='.6'/%3E%3Ccircle cx='97' cy='188' r='.6'/%3E%3Ccircle cx='151' cy='67' r='.6'/%3E%3Ccircle cx='204' cy='301' r='.6'/%3E%3Ccircle cx='262' cy='129' r='.6'/%3E%3Ccircle cx='289' cy='372' r='.6'/%3E%3Ccircle cx='58' cy='333' r='.6'/%3E%3Ccircle cx='131' cy='402' r='.6'/%3E%3Ccircle cx='239' cy='214' r='.6'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='487' height='379'%3E%3Cg fill='%23fff' fill-opacity='.9'%3E%3Ccircle cx='61' cy='52' r='.9'/%3E%3Ccircle cx='203' cy='297' r='.9'/%3E%3Ccircle cx='322' cy='118' r='.9'/%3E%3Ccircle cx='431' cy='243' r='.9'/%3E%3Ccircle cx='142' cy='171' r='.9'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='613' height='541'%3E%3Ccircle cx='97' cy='143' r='3.5' fill='%23ffd6ec' fill-opacity='.2'/%3E%3Ccircle cx='97' cy='143' r='1' fill='%23fff' fill-opacity='.95'/%3E%3Ccircle cx='402' cy='71' r='3.5' fill='%23bfe6ff' fill-opacity='.2'/%3E%3Ccircle cx='402' cy='71' r='1' fill='%23fff' fill-opacity='.95'/%3E%3Ccircle cx='318' cy='427' r='3.5' fill='%23ffd6ec' fill-opacity='.2'/%3E%3Ccircle cx='318' cy='427' r='1' fill='%23fff' fill-opacity='.95'/%3E%3C/svg%3E");
   --shadow-soft:
     0 10px 28px rgba(0, 0, 0, 0.34),
     0 2px 6px rgba(0, 0, 0, 0.22),
@@ -514,9 +552,12 @@
   /* Declared appearance for UA-drawn surfaces (Safari's status-bar/toolbar
      chrome, scrollbars, form controls). .theme-dark overrides to dark — its
      unlayered rule beats this @layer base one, and the pre-paint script in
-     app.vue puts the class on <html> itself. */
+     app.vue puts the class on <html> itself.
+     `only`: a bare `light` lets Safari's Adaptive Dark Mode darken a page that
+     is still in its day theme while the system is dark (the class is set once,
+     at load). */
   html {
-    color-scheme: light;
+    color-scheme: light only;
   }
 
   /* 滚动条跟主题（DESIGN.md §21）：轨道透明，滑块是次要文字色。不写 scrollbar-width：浮在内容上的
@@ -557,19 +598,20 @@
   }
 
   /* 读 500 是地板：没写字重的文字（说明段、正文）就是读档，靠继承拿到。
-     No synthesized bold, anywhere. FONTS.md §3: 按钮 700 / 名 800 degrade to
-     the 600 face when the Noto sans face is missing (PingFang tops out at 600)
-     — that only holds if the browser is forbidden from faking one. Weight
-     only; italic synthesis stays on. */
+     No synthesized bold, anywhere (FONTS.md §3): a tier whose face has not arrived
+     falls back to the nearest real one. Weight only; italic synthesis stays on. */
   body {
     font-weight: var(--font-weight-normal);
     font-synthesis-weight: none;
   }
 
-  /* Per-locale --font-sans override. SC and HK share Han code points with
-     region-specific glyphs, so one stack would always resolve to the first (SC)
-     family. :lang(zh) needs no entry — SC is already the default in @theme. */
+  /* Per-locale --font-sans overrides. SC and HK share Han code points with
+     region-specific glyphs, so each locale names its own family. :lang(zh) also
+     matches zh-Hant, so it comes first. */
+  :lang(zh) {
+    --font-sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+  }
   :lang(zh-Hant) {
-    --font-sans: Inter, 'Noto Sans HK', 'Noto Sans SC', system-ui, sans-serif;
+    --font-sans: 'Noto Sans HK', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
   }
 }

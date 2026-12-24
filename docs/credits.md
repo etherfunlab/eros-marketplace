@@ -13,8 +13,8 @@ TailAdmin Vue is free/open-source; see their repository for license details.
 
 ## Fonts
 
-- **Noto Sans SC** and **Noto Sans HK** (Google), SIL Open Font License 1.1. The
-  `@font-face` stylesheets in `public/css/cjk/` are generated from the
-  [Fontsource](https://fontsource.org) variable packages and the Google Fonts CSS API
-  by `scripts/download-cjk-fonts.mjs`; the font files themselves are not committed.
-- **Inter**, SIL Open Font License 1.1, served through `@nuxt/fonts` from Google Fonts.
+- **Noto Sans SC** and **Noto Sans HK** (Google), SIL Open Font License 1.1, for the
+  Chinese weights a platform lacks. The `@font-face` stylesheets in `public/css/cjk/`
+  are generated from the [Fontsource](https://fontsource.org) variable packages by
+  `scripts/download-cjk-fonts.mjs`; the font files themselves are not committed.
+- All other text uses the fonts installed on the visitor's device.

@@ -2,9 +2,9 @@
 // per-locale route prefixes from it. Pure module: no Nuxt imports.
 //
 // `language` is what <html lang> carries, and the stylesheet picks the CJK font
-// stack by it: zh-Hans keeps the default Simplified Chinese stack, and zh-Hant-HK
-// matches `:lang(zh-Hant)` (tailwind.css) and names the Hong Kong region the
-// Traditional Chinese faces and the converted copy belong to (FONTS.md §3).
+// stack by it (tailwind.css): zh-Hans matches `:lang(zh)`, and zh-Hant-HK matches
+// `:lang(zh-Hant)` and names the Hong Kong region the Traditional Chinese faces
+// and the converted copy belong to (FONTS.md §3).
 //
 // `name` is the language's own name, the same in every locale; the switch in the
 // header shows it.

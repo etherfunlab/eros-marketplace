@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { cjkCssHrefsFor } from '~/lib/cjkFonts'
+
 // 首绘前定主题：<head> 里一段同步的内联脚本，系统偏好暗色就给 <html> 加 theme-dark，
 // 在 <body> 画出来之前跑完，所以暗色设备的第一帧就是夜间。只加不删：服务端发出的 HTML
 // 从不带这个类，浅色是样式表的默认，没有东西要摘，也就没有水合不一致（Vue 不管 <html>
@@ -25,32 +27,16 @@ useHead(() => ({
   },
 }))
 
-// Locale-conditional Noto CJK sans (FONTS.md §3): the active locale's variable
-// face for 点 / 按钮 / 名 plus its 读 tier, one generated stylesheet per locale
-// (scripts/download-cjk-fonts.mjs). en loads nothing here — it falls through
-// to Inter + the system chain in tailwind.css. The font CSS is unicode-range
-// split, so a page only downloads glyph chunks it actually renders;
-// font-display:swap keeps text visible meanwhile.
-const CJK_SANS_CSS: Record<string, string> = {
-  'zh': '/css/cjk/noto-sans-sc-var.css',
-  'zh-hant': '/css/cjk/noto-sans-hk-var.css',
-}
+// Locale-conditional Noto CJK sans (FONTS.md §3): each tier tries the platform's
+// own face first and downloads Noto only for a weight the platform lacks. en loads
+// nothing here — it runs on the system chain in tailwind.css. The font CSS is
+// unicode-range split, so a page only downloads glyph chunks it actually renders;
+// font-display:swap keeps text visible meanwhile. No origin is preconnected: the
+// platform may have every weight the page needs, and then nothing is downloaded.
 const { locale } = useI18n()
-useHead(() => {
-  const href = CJK_SANS_CSS[locale.value]
-  if (!href) return { link: [] }
-  // Only the origin the font files come from first is preconnected: every
-  // generated face tries gstatic before anything else. jsdelivr is reached
-  // only when gstatic fails (or for the read tier on a platform with no CJK
-  // UI face), so it gets no handshake up front. Fonts are fetched in CORS
-  // mode, hence `crossorigin`.
-  return {
-    link: [
-      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-      { rel: 'stylesheet', href },
-    ],
-  }
-})
+useHead(() => ({
+  link: cjkCssHrefsFor(locale.value).map(href => ({ rel: 'stylesheet' as const, href })),
+}))
 
 // The ground's wash overscans the page box by 16px (aurora-ground). overflow-clip
 // keeps that out of the document's scroll size; overflow-hidden would too, but it

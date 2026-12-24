@@ -2,18 +2,13 @@
 // Generates multi-source @font-face CSS for the CJK sans web fonts linked by
 // app/app.vue, plus a local copy of the fontsource WOFF2 files.
 //
-// Each locale's Noto Sans variable face covers 点 / 按钮 / 名 (FONTS.md §1),
-// with one source order per @font-face (tried in this order at the browser):
-//   1. fonts.gstatic.com   — Google Fonts (preferred)
-//   2. cdn.jsdelivr.net    — fontsource (fallback when Google is blocked / slow)
-//   3. /fonts/cjk/{...}    — locally served copy (last-resort fallback)
+// Each file carries one face per weight tier per fontsource chunk (FONTS.md §3):
+// src = local(the platform faces that really have this weight) → jsdelivr →
+// /fonts/cjk. Every tier points at the same variable woff2, so a chunk is
+// fetched once however many tiers need it. unicode-range is clipped to the CJK
+// blocks: Latin, digits, symbols and emoji belong to the system face.
 //
-// The same file also carries the 读 tier — one block per fontsource chunk,
-// src = local(every platform's own CJK UI face) → jsdelivr → /fonts/cjk
-// (FONTS.md §3). Together they serve the four tiers 读 / 点 / 按钮 / 名.
-//
-// The four weights are read from the stylesheet's --font-weight-* tokens: the
-// lowest is the read tier, the other three are the variable face's range.
+// The four weights are read from the stylesheet's --font-weight-* tokens.
 //
 // Output:
 //   public/css/cjk/{pkg}-var.css        ← checked into git
@@ -30,40 +25,48 @@ const STYLESHEET = path.join(PROJECT_ROOT, 'app/assets/css/tailwind.css')
 const CSS_OUT_DIR = path.join(PROJECT_ROOT, 'public/css/cjk')
 const WOFF2_OUT_DIR = path.join(PROJECT_ROOT, 'public/fonts/cjk')
 
-// One variable family per CJK locale (zh → SC, zh-hant → HK; en loads none).
-// Versions are pinned per package — bump here when a fontsource package
-// publishes a new release.
-//
-// `localNames` is the read tier's local() chain, in priority order: the Apple
-// face, the Windows face, the Android/Linux Noto Sans CJK face. local() matches
-// a font's full name or its PostScript name, never the family name — faces
-// whose two names differ are listed under both. Noto CJK names the Regular
-// face: upstream OTC PostScript name + AOSP full name; the bare family name
-// would land on wght 100 in the variable build. zh-Hant lists HK before TC.
-const TARGETS = [
-  { family: 'Noto Sans SC', pkg: 'noto-sans-sc', version: '5.3.0',
-    localNames: ['PingFangSC-Medium', 'Microsoft YaHei', 'MicrosoftYaHei', 'NotoSansCJKsc-Regular', 'Noto Sans CJK SC Regular'] },
-  { family: 'Noto Sans HK', pkg: 'noto-sans-hk', version: '5.3.0',
-    localNames: ['PingFangHK-Medium', 'Microsoft JhengHei', 'MicrosoftJhengHeiRegular', 'NotoSansCJKhk-Regular', 'Noto Sans CJK HK Regular', 'NotoSansCJKtc-Regular', 'Noto Sans CJK TC Regular'] },
-]
-
-// 点 / 按钮 / 名 = Noto 真正买来的三档（FONTS.md §3）；读档住在下面的读层里
-// （各平台系统字面的 local() 打头）。Google 对任何子区间返回同一批 slice，但
-// descriptor 必须与 fontsource 块一致，块间 fail-over 才成立。
-// 比读档更细的漏网请求就近落到读层 —— 地板仍是读档。
+// FONTS.md §1 的四档，从样式表的 --font-weight-* 读出来，不在这里另写一份。
 const WEIGHTS = [...(await fs.readFile(STYLESHEET, 'utf8')).matchAll(/--font-weight-[\w-]+:\s*(\d+);/g)]
   .map(m => Number(m[1]))
   .sort((a, b) => a - b)
 if (WEIGHTS.length !== 4) {
   throw new Error(`Expected four --font-weight-* tokens in ${path.relative(PROJECT_ROOT, STYLESHEET)}, found ${WEIGHTS.length}.`)
 }
-const READ_WEIGHT = String(WEIGHTS[0])
-const VAR_RANGE = `${WEIGHTS[1]} ${WEIGHTS[3]}`
+const [READ, TAP, BUTTON, NAME] = WEIGHTS
 
-// Google Fonts CSS API returns abbreviated CSS (latin only, sometimes legacy
-// formats) for minimal/unknown user agents — pretend to be Chrome so we get
-// the full chunked WOFF2 form.
-const CHROME_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+// One variable family per Chinese locale (zh → SC, zh-hant → HK; en loads none).
+// Versions are pinned per package — bump here when a fontsource package
+// publishes a new release.
+//
+// `tiers` emits one face per key: the key is the face's font-weight, the value
+// its local() chain in priority order; an empty chain means no platform has that
+// weight. From the first weight a platform lacks upwards everything is Noto, so
+// YaHei / JhengHei Bold (700, with no 600 below it) are deliberately absent.
+//
+// local() matches a font's full name or its PostScript name, never the family
+// name — faces whose two names differ are listed under both. Noto CJK names the
+// Regular face: the bare family name would land on wght 100 in the variable
+// build. zh-Hant lists HK before TC.
+const TARGETS = [
+  { family: 'Noto Sans SC', pkg: 'noto-sans-sc', version: '5.3.0',
+    tiers: {
+      [READ]: ['PingFangSC-Medium', 'Microsoft YaHei', 'MicrosoftYaHei', 'NotoSansCJKsc-Regular', 'Noto Sans CJK SC Regular'],
+      [TAP]: ['PingFangSC-Semibold'],
+      [`${BUTTON} ${NAME}`]: [],
+    } },
+  { family: 'Noto Sans HK', pkg: 'noto-sans-hk', version: '5.3.0',
+    tiers: {
+      [READ]: ['PingFangHK-Medium', 'Microsoft JhengHei', 'MicrosoftJhengHeiRegular', 'NotoSansCJKhk-Regular', 'Noto Sans CJK HK Regular', 'NotoSansCJKtc-Regular', 'Noto Sans CJK TC Regular'],
+      [TAP]: ['PingFangHK-Semibold'],
+      [`${BUTTON} ${NAME}`]: [],
+    } },
+]
+
+// unicode-range 只留这些区段（FONTS.md §3）。
+const CJK_BLOCKS = [
+  [0x2E80, 0x9FFF], [0xA960, 0xA97F], [0xAC00, 0xD7FF], [0xF900, 0xFAFF], [0xFE10, 0xFE1F],
+  [0xFE30, 0xFE4F], [0xFF00, 0xFFEF], [0x1B000, 0x1B16F], [0x20000, 0x3FFFF],
+]
 
 // Cap concurrent jsdelivr fetches — each family has ~100 chunked subsets,
 // so without a cap we'd open hundreds of parallel sockets and trigger
@@ -72,9 +75,6 @@ const CHROME_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, li
 const DOWNLOAD_CONCURRENCY = 4
 const RETRY_ATTEMPTS = 5
 const RETRY_BASE_MS = 500
-
-// src: url(./files/{name}.woff2) format('woff2-variations'), url(./files/{name}.woff) format('woff');
-const FONTSOURCE_SRC_RE = /src:\s*url\(\.\/files\/([\w-]+\.woff2)\)\s*format\('woff2(?:-variations)?'\)(?:,\s*url\(\.\/files\/[\w-]+\.woff\)\s*format\('woff'\))?;/g
 
 async function main() {
   await fs.mkdir(CSS_OUT_DIR, { recursive: true })
@@ -86,50 +86,53 @@ async function main() {
 }
 
 async function build(target) {
-  console.log(`→ ${target.family} variable ${VAR_RANGE} + read ${READ_WEIGHT}`)
+  console.log(`→ ${target.family} ${Object.keys(target.tiers).join(' / ')}`)
+  const css = await fetchText(`https://cdn.jsdelivr.net/npm/@fontsource-variable/${target.pkg}@${target.version}/wght.css`)
+  const chunks = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)]
+    .map(([, body]) => {
+      const file = body.match(/url\(\.\/files\/([\w-]+\.woff2)\)/)?.[1]
+      const range = body.match(/unicode-range:\s*([^;]+);/)?.[1]
+      if (!file || !range) throw new Error(`Unexpected fontsource CSS shape for ${target.pkg} — check the regexes.`)
+      return { file, range: clipToCjk(range) }
+    })
+    .filter(c => c.range)
+  if (chunks.length === 0) throw new Error(`No CJK chunk found in fontsource CSS for ${target.pkg}.`)
+  await downloadWoff2Files(target, chunks.map(c => c.file))
 
-  const [rawFontsourceCss, googleCss] = await Promise.all([
-    fetchText(`https://cdn.jsdelivr.net/npm/@fontsource-variable/${target.pkg}@${target.version}/wght.css`),
-    fetchText(
-      `https://fonts.googleapis.com/css2?family=${encodeFamily(target.family)}:wght@${VAR_RANGE.replace(' ', '..')}&display=swap`,
-      { 'User-Agent': CHROME_UA },
-    ),
-  ])
+  const base = `https://cdn.jsdelivr.net/npm/@fontsource-variable/${target.pkg}@${target.version}/files`
+  const face = (weight, locals, { file, range }) => [
+    `@font-face {`,
+    `  font-family: '${target.family}';`,
+    `  font-style: normal;`,
+    `  font-display: swap;`,
+    `  font-weight: ${weight};`,
+    `  src: ${[...locals.map(n => `local('${n}')`), `url(${base}/${file}) format('woff2')`, `url(/fonts/cjk/${file}) format('woff2')`].join(', ')};`,
+    `  unicode-range: ${range};`,
+    `}`,
+  ].join('\n')
 
-  // fontsource names variable families '<Family> Variable' and declares the
-  // full 100–900 axis; Google uses the plain family name and the requested
-  // sub-range. Normalize fontsource onto Google's descriptors — CSS only
-  // treats two @font-face rules as alternatives for each other when family,
-  // weight and style all match, which is what the block stacking below needs.
-  const fontsourceCss = rawFontsourceCss
-    .replaceAll(`'${target.family} Variable'`, `'${target.family}'`)
-    .replaceAll('font-weight: 100 900;', `font-weight: ${VAR_RANGE};`)
+  await writeCss(target, [
+    `/* Source priority at runtime: local(platform face) → jsdelivr → /fonts/cjk (FONTS.md §3). */`,
+  ], Object.entries(target.tiers).map(([weight, locals]) =>
+    [`Weight ${weight}: ${locals.length ? `local(${locals.join(' / ')}) first` : 'no platform face, Noto only'}.`,
+      chunks.map(c => face(weight, locals, c)).join('\n')]))
+}
 
-  const woff2Filenames = extractFontsourceWoff2Filenames(fontsourceCss)
-  if (woff2Filenames.size === 0) {
-    throw new Error(`No woff2 filenames found in fontsource CSS for ${target.pkg} — check the regex.`)
-  }
-  await downloadWoff2Files(target, woff2Filenames)
+// 'U+0-FF,U+4E00-4E0A' → the parts inside CJK_BLOCKS; '' when nothing is left.
+function clipToCjk(range) {
+  return range.split(',').flatMap(part => {
+    const [lo, hi = lo] = part.trim().replace(/^U\+/i, '').split('-').map(h => parseInt(h, 16))
+    return CJK_BLOCKS
+      .map(([a, b]) => [Math.max(lo, a), Math.min(hi, b)])
+      .filter(([a, b]) => a <= b)
+      .map(([a, b]) => `U+${a.toString(16)}${a === b ? '' : `-${b.toString(16)}`}`)
+  }).join(',')
+}
 
-  // Per CSS Fonts spec, when multiple @font-face rules share family + weight
-  // + style, the LAST matching rule is selected. To get the fail-over order
-  // gstatic → jsdelivr → local, the CSS blocks are emitted in REVERSE
-  // priority order. When the active block's src list fails entirely, the
-  // browser re-runs matching without that block and the next-last takes
-  // over — chaining produces the priority order at runtime.
-  const blocks = [
-    ['Fallback tier — fontsource via jsdelivr, then local.',
-      rewriteFontsourceSrc(fontsourceCss, target)],
-    ['Preferred tier — Google Fonts (gstatic). Last block = first preference.',
-      googleCss.trim()],
-    [`Read tier (weight ${READ_WEIGHT}) — each platform's CJK UI face via local() first, fontsource chunking (jsdelivr → /fonts/cjk) as the floor for platforms with none (FONTS.md §3).`,
-      buildReadLayer(fontsourceCss, target)],
-  ]
-
+async function writeCss(target, notes, blocks) {
   const out = [
     `/* ${target.family} var — generated by scripts/download-cjk-fonts.mjs */`,
-    `/* Weight ${VAR_RANGE}: gstatic → jsdelivr → /fonts/cjk (local). */`,
-    `/* Weight ${READ_WEIGHT} (read tier): local(${target.localNames.join(' / ')}) → jsdelivr → /fonts/cjk. */`,
+    ...notes,
     `/* Do not edit by hand. Re-run \`bun run fonts:cjk\` after bumping the */`,
     `/* package version in scripts/download-cjk-fonts.mjs. */`,
     ``,
@@ -139,42 +142,6 @@ async function build(target) {
   const outFile = path.join(CSS_OUT_DIR, `${target.pkg}-var.css`)
   await fs.writeFile(outFile, out)
   console.log(`   ✓ wrote ${path.relative(PROJECT_ROOT, outFile)}`)
-}
-
-// Rewrites each fontsource src to cdn.jsdelivr.net/..., /fonts/cjk/{name}.woff2
-// (browser fail-over within the src list). Drops the .woff entry — every
-// browser we care about supports woff2. Variable files declare
-// format('woff2-variations'); emit plain format('woff2') so both blocks match
-// Google's descriptor exactly.
-function rewriteFontsourceSrc(css, target) {
-  const jsdelivrBase = `https://cdn.jsdelivr.net/npm/@fontsource-variable/${target.pkg}@${target.version}`
-  return css.replace(FONTSOURCE_SRC_RE, (_m, filename) =>
-    `src: url(${jsdelivrBase}/files/${filename}) format('woff2'),\n` +
-    `       url(/fonts/cjk/${filename}) format('woff2');`,
-  ).trim()
-}
-
-// 读层（FONTS.md §3）：每 chunk 一条读档字重的面，src 为
-// local(各平台系统字面) → jsdelivr → /fonts/cjk。url 只有没有任何系统 CJK 字面的
-// 平台（含 Brave 类挡 local 的浏览器）会走，同源 /fonts/cjk 垫底保证可达。
-function buildReadLayer(css, target) {
-  const jsdelivrBase = `https://cdn.jsdelivr.net/npm/@fontsource-variable/${target.pkg}@${target.version}`
-  const locals = target.localNames.map(n => `local('${n}')`).join(', ')
-  return css
-    .replaceAll(`font-weight: ${VAR_RANGE};`, `font-weight: ${READ_WEIGHT};`)
-    .replace(FONTSOURCE_SRC_RE, (_m, filename) =>
-      `src: ${locals},\n` +
-      `       url(${jsdelivrBase}/files/${filename}) format('woff2'),\n` +
-      `       url(/fonts/cjk/${filename}) format('woff2');`)
-    .trim()
-}
-
-function extractFontsourceWoff2Filenames(css) {
-  const re = /url\(\.\/files\/([\w-]+\.woff2)\)/g
-  const set = new Set()
-  let m
-  while ((m = re.exec(css)) !== null) set.add(m[1])
-  return set
 }
 
 async function downloadWoff2Files(target, filenames) {
@@ -199,9 +166,9 @@ async function downloadWoff2(url, outPath) {
   await fs.writeFile(outPath, buf)
 }
 
-async function fetchText(url, headers = {}) {
+async function fetchText(url) {
   return withRetry(`fetch ${url}`, async () => {
-    const res = await fetch(url, { headers })
+    const res = await fetch(url)
     if (!res.ok) throw new Error(`Failed to fetch ${url}: ${res.status}`)
     return await res.text()
   })
@@ -222,11 +189,6 @@ async function withRetry(label, fn) {
     }
   }
   throw lastErr
-}
-
-function encodeFamily(name) {
-  // Google Fonts API uses '+' as the space separator in the family= param.
-  return name.replace(/ /g, '+')
 }
 
 main().catch((err) => {
