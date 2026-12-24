@@ -14,12 +14,14 @@ const filter = ref<MarketFilter>('all')
 const sort = ref<MarketSort>('recent')
 const search = ref('')
 
-const event = useRequestEvent()
 const { data, error } = await useFetch('/api/listings')
-// The page still renders, as the empty state, but carries the failure's status so the cache does not keep it.
-if (error.value && event) setResponseStatus(event, error.value.statusCode ?? 500)
+// Never the empty state: that would say there are no characters.
+if (error.value || !data.value) {
+  throw createError({ statusCode: error.value?.statusCode ?? 500, statusMessage: error.value?.statusMessage, fatal: true })
+}
+const all = data.value
 
-const listings = computed(() => filterListings(data.value ?? [], {
+const listings = computed(() => filterListings(all, {
   search: search.value,
   filter: filter.value,
   sort: sort.value,
