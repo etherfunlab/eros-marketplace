@@ -425,6 +425,48 @@
   }
 }
 
+/* L0 aurora ground (DESIGN.md §2 Aurora): dawn/night-sky gradient + three
+   corner washes on a ::before so the wash can drift without moving the
+   gradient. Light lives ONLY here — never on cards/controls. Keep html/body
+   on solid bg-soft (iOS 26 chrome samples them, DESIGN.md §10). */
+@utility aurora-ground {
+  position: relative;
+  isolation: isolate;
+  background-image: linear-gradient(
+    172deg,
+    var(--color-ground-from) 0%,
+    var(--color-ground-via) 45%,
+    var(--color-ground-to) 100%
+  );
+  &::before {
+    content: '';
+    position: absolute;
+    /* Drift (below) translates up to 16px; over-cover the ground by the same
+       amount so the pseudo never pulls back inside the parent's edge and
+       exposes a wash-less seam at narrow viewports. */
+    inset: -16px;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(52% 46% at 12% -6%, var(--aurora-pink) 0%, transparent 68%),
+      radial-gradient(46% 42% at 88% 2%, var(--aurora-azure) 0%, transparent 70%),
+      radial-gradient(60% 52% at 55% 112%, var(--aurora-violet) 0%, transparent 72%);
+    animation: aurora-drift 20s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+    }
+  }
+}
+
+@layer components {
+  @keyframes aurora-drift {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50%      { transform: translate3d(16px, -12px, 0) scale(1.05); }
+  }
+}
+
 /* 按下反馈（DESIGN.md §21）：共享按钮按下时缩到 96%，120ms 缓出；要求减少动效的设备上没有。
    过渡只在按下态里声明，所以不改控件自己的 transition 列表；松开时按控件原有的过渡回弹。
    列表行与卡片不用它。 */
@@ -442,7 +484,7 @@
 /* Pink fill takes on-brand (cream, theme-invariant) text, never ink and never
    bg-soft — ink is muddy on pink by day, and bg-soft IS ink by night (§7). */
 @utility btn-primary {
-  @apply inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-brand-primary text-on-brand font-medium hover:shadow-glow transition press;
+  @apply inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-brand-primary text-on-brand font-semibold hover:shadow-glow transition press;
 }
 
 @utility btn-secondary {
@@ -456,6 +498,14 @@
 @utility pill-active {
   @apply bg-brand-primary text-on-brand border-transparent;
 }
+
+/* Night forms: the quiet controls take the Aero face (DESIGN.md §19). The search
+   field and the pills carry no sheen (§19.3). Unlayered so these beat the
+   utilities' daytime white. */
+.theme-dark :is(.pill:not(:where(.pill-active)), .btn-secondary, .search-field) { background: var(--aero-fill); border-color: var(--aero-line); }
+.theme-dark .btn-secondary { background: var(--aero-sheen), var(--aero-fill); }
+.theme-dark .btn-secondary:hover { box-shadow: var(--shadow-aero-hover); }
+.theme-dark .search-field::placeholder { color: var(--color-ink-muted); }
 
 @layer base {
   html, body {
