@@ -1,6 +1,6 @@
 {
   "title": "Character card market",
-  "subtitle": "Get character cards here and open them in Eros³.",
+  "subtitle": "Browse character cards, read about each character, and download card files for free.",
   "toolbar": {
     "all": "All",
     "recent": "Recently added",
@@ -25,8 +25,8 @@
   },
   "seo": {
     "index_title": "Character card market — Eros³",
-    "index_description": "Search character cards by name or trait. Download free cards or get more with Eros Points to open in Eros³.",
+    "index_description": "Browse the Eros³ character card market. Search AI characters by name or trait, read about each character, and download card files for free.",
     "detail_title": "{name} character card — Eros³",
-    "detail_description": "View {name}'s profile and get this character card to open in Eros³."
+    "detail_description": "Read about {name} and download the card file for free on the Eros³ character card market."
   }
 }

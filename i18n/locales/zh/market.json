@@ -1,6 +1,6 @@
 {
   "title": "角色卡市场",
-  "subtitle": "获取角色卡，在 Eros³ 中直接打开。",
+  "subtitle": "浏览角色卡，查看角色介绍，免费下载文件。",
   "toolbar": {
     "all": "全部",
     "recent": "最新上架",
@@ -25,8 +25,8 @@
   },
   "seo": {
     "index_title": "角色卡市场 — Eros³",
-    "index_description": "按名字或特征查找角色卡。免费下载或用 Eros Points 获取，随时带入 Eros³ 开启对话。",
+    "index_description": "Eros³ 角色卡市场收录 AI 角色卡，支持浏览目录、按名字或特征搜索、查看角色介绍，并免费下载角色卡文件。",
     "detail_title": "{name} 角色卡 — Eros³",
-    "detail_description": "查看 {name} 的角色介绍并获取角色卡，导入 Eros³ 即可开启对话。"
+    "detail_description": "查看 {name} 的角色介绍，并在 Eros³ 角色卡市场免费下载角色卡文件。"
   }
 }
