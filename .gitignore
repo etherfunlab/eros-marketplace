@@ -24,3 +24,4 @@ public/fonts/cjk/
 # Environment and OS
 .env
 .DS_Store
+.env.local
