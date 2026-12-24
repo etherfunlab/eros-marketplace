@@ -57,7 +57,7 @@
 
   /* 后台的卡面（DESIGN.md §11.1）：PanelCard、modal、侧栏、顶栏、输入框的底。
      夜里在 .theme-dark 翻成 #131a31（与 app 同一片夜，地是 bg-soft #0b1020）。
-     /merchants 认领 'light'，所以永远是白。 */
+     商家后台认领 'light'，所以永远是白。 */
   --color-panel-card: #ffffff;
 
   /* 图表柱色（chart-only，不进按钮 / CTA）。品牌色是为实底按钮配白字调的，
@@ -66,14 +66,14 @@
      后台有夜间：五个柱色都在 .theme-dark 里有对夜卡 #131a31 验过的夜档。 */
   --color-chart-signup: #d0367f;
   --color-chart-message: #1a7fa5;
-  /* 每日消息柱的另外两段。三段同屏，所以按 --pairs all 验过
+  /* 堆叠柱的另外两段。三段同屏，所以按 --pairs all 验过
      （堆叠柱里中间段为 0 时任意两段都会相邻，adjacent 不够）：
      最差 normal ΔE 20.1 / deutan 12.7 / tritan 9.2，对白卡都 >= 3:1。
      绿色系试过 #2f7d54 与 #0e7a63，normal ΔE 只有 10–12，与 chart-message
-     分不开，不合格。粉 #d0367f 留给「每日注册」那张单序列图，不跨图复用。 */
+     分不开，不合格。粉 #d0367f 留给单序列图，不跨图复用。 */
   --color-chart-image-in: #8b5cf6;
   --color-chart-image-out: #c04a1e;
-  /* 每日消息柱的第四段：用户发起、成功的视频，叠在最上面。对白卡与前三段按 --pairs all 验过。 */
+  /* 堆叠柱的第四段，叠在最上面。对白卡与前三段按 --pairs all 验过。 */
   --color-chart-video: #b38f00;
 
   /* Pink tint pair for active states / badges (DESIGN.md §4 粉 tint row).
@@ -306,8 +306,8 @@
   --veil-base: #090d1b;
   --color-surface-inset: rgba(255, 255, 255, 0.04);
   --color-panel-card: #131a31;
-  /* 后台柱色的夜档，对夜卡 #131a31 验过（消息四段 --pairs all，注册单独）。
-     发图在夜里从橙红换成玫红：夜卡上橙红与视频的金在 deutan 下并成一色。 */
+  /* 后台柱色的夜档，对夜卡 #131a31 验过（堆叠柱四段 --pairs all，单序列柱单独）。
+     chart-image-out 在夜里从橙红换成玫红：夜卡上橙红与 chart-video 的金在 deutan 下并成一色。 */
   --color-chart-message: #2a92c2;
   --color-chart-image-out: #e0566e;
   --color-chart-image-in: #9b7cf2;

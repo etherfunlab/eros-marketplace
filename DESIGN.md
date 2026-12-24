@@ -4,7 +4,7 @@
 >
 > - **甲 · 宪法**：分工与通用项（token、玻璃、间距、对齐、验证、iOS chrome）。
 > - **乙 · 用户端页面**：`/app/**`、`/plaza/**`、`/account/**`、`/settings/**`、login / signup、onboarding、CallOverlay。材质 Aero（§19）。
-> - **丙 · 管理后台 / 商家后台**：`/panel/**`、`/merchants/**`。
+> - **丙 · 管理后台 / 商家后台**：`/panel/**`、商家后台。
 > - **丁 · Landing Page**：先读甲部，再读 EtherFun Lab 官网的设计规范（landing 语言），最后读 §9
 >   （eros3.ai 自己的产品决议）。
 >
@@ -535,16 +535,16 @@ overlay，聊天角色 header 自此不再是 glass-card，玻璃面整个归 tr
 ## 18. 子页抬头：不加「大标题 + 小标题」
 
 适用乙部（用户端）与丙部（后台）的子页面 —— 从导航进来的二级页（`/settings/*`、`/account/*`、`/plaza/*`、
-`/panel/*`、`/merchants/*` 等）。
+`/panel/*`、商家后台等）。
 
 - 新子页不再在页顶放「页级大标题 + 其下一行说明 / 计数 / 副标」的抬头组合。页名由导航承载
   （桌面侧栏当前项、手机顶栏标题或路径 crumb），内容从第一行就开始。这时导航的当前项就是这一页的
   身份元素 —— 对 §0 第 4 条与 §6「每页恰好一处身份元素」的乙 / 丙部补充：子页的那一处可以在导航里。
 - 「小标题」指页级的说明 / 计数 / 副标行。§17 的分区标题行 + 可选说明说的是一个分区，不是整页，
   不在此列，哪怕它正好在页顶。
-- 乙部与 `/merchants/**` 要标题就只留标题一行，按 §6 / §11.4 的配方，不配说明行；说明进空态、
+- 乙部与商家后台要标题就只留标题一行，按 §6 / §11.4 的配方，不配说明行；说明进空态、
   tooltip 或分区标题（§17）。`/panel/**` 已无页内抬头：页名全交给导航，计数按 §11.1 落在表格下方。
-- 乙部与 `/merchants/**` 现有的抬头保留，碰到那一页时顺手修掉，不专门开 PR。
+- 乙部与商家后台现有的抬头保留，碰到那一页时顺手修掉，不专门开 PR。
 - 具名例外：`/updates/announcements` 与 `/updates/changelog` 保留页内标题一行，左对齐衬线，不配说明行 ——
   默认 layout 的手机顶栏只有字标，不承载页名。栅格见 `GRID.md`，主题见 §9.5。
 - review 判据：子页顶部是不是「一行大字 + 一行小字」？是 → 去掉小字，或整条交给导航。
@@ -857,7 +857,7 @@ Chromium 读不到；前缀交给构建补，护栏在玻璃护栏测试里。
 
 ## 20. 简洁模式：办公场景的第四档
 
-主题偏好的第四档（`eros-app-theme = plain`），只有日间。给的是「在办公环境打开 eros3.ai 不显眼」：
+主题偏好的第四档（`plain`），只有日间。给的是「在办公环境打开 eros3.ai 不显眼」：
 一块白地、面靠一条发丝线立住、AI 气泡灰实底、品牌粉换成 iMessage 蓝；aurora、顶光、阴影归零，
 只有 overlay / menu 留一层单色浮影。只落在 `'app'` 认领的页面（AppShell、app 与 plaza 两个 layout、
 login / signup）；`/updates/*` 读到 `plain` 按日间走；landing、legal、panel 不受影响。
@@ -1080,11 +1080,11 @@ login / signup）；`/updates/*` 读到 `plain` 按日间走；landing、legal�
 
 # 丙 · 管理后台 / 商家后台
 
-适用：`/panel/**`、`/merchants/**`。两者共用同一套组件（`PanelCard` / `PanelTable` / `PanelBadge` …）与同一条规范。
+适用：`/panel/**`、商家后台。两者共用同一套组件（`PanelCard` / `PanelTable` / `PanelBadge` …）与同一条规范。
 
 ## 11. 后台规范
 
-适用 `/panel/**` 与 `/merchants/**`；商家后台沿用同一套组件与规则，只是没有侧栏。
+适用 `/panel/**` 与商家后台；商家后台沿用同一套组件与规则，只是没有侧栏。
 后台是**密度优先的工具**，不是内容页。它主动放弃三支柱里的两根，换来的是可读性与
 零 iOS26 出血 —— 这是取舍，不是偷懒。
 
@@ -1095,9 +1095,9 @@ login / signup）；`/updates/*` 读到 `plain` 按日间走；landing、legal�
   夜里 `#131a31`，地是 `bg-soft`（夜里 `#0b1020`）—— 与 app 同一片夜。modal、筛选 sheet、侧栏、
   顶栏、输入框的底同样走 `bg-panel-card`，**不写 `bg-white`**（夜里就是一块白板；
   夜间护栏测试扫 `/panel` 的组件、页面与 layout）。
-- **主题**：`/panel/**` 跟后台自己的设备偏好走（设置页，`eros-panel-theme`：白天 / 黑夜 / 跟随系统，
+- **主题**：`/panel/**` 跟后台自己的设备偏好走（设置页，后台单独的主题存储键：白天 / 黑夜 / 跟随系统，
   默认白天），与聊天端的主题互不相干；首屏由 layout 注入的内联脚本定，不白闪。
-  `/merchants/**` 只有白天（认领 `'light'`）。
+  商家后台只有白天（认领 `'light'`）。
 - 品牌粉做「选中 / 徽章」底时（`PanelBadge` 的 `brand`、侧栏当前项），夜里加
   `dark:bg-pink-tint dark:text-pink-tint-ink`：品牌粉 10% 叠在夜卡上发灰。
 - `/panel/**` 页壳一层：`PanelPage` 给 `max-w-6xl mx-auto space-y-6`；不画标题行，
@@ -1109,7 +1109,7 @@ login / signup）；`/updates/*` 读到 `plain` 按日间走；landing、legal�
 - **`/panel/**` 的计数（范围 / 总数）只出现在表格下方那一行的左端，与翻页键同行**
   （`PanelPager` 的 `label`；不翻页的页也用它，只出左端那句）。按列可加总的数字进 tfoot
   合计行（`PanelTable` 的 `#foot`：`font-semibold`、底色同表头 `bg-ink/[0.03]`、上边线
-  `border-ink/10`、`tabular-nums`）。页顶不出计数。`/merchants/**` 不受此条约束。
+  `border-ink/10`、`tabular-nums`）。页顶不出计数。商家后台不受此条约束。
 - **列表页顶可以放一排 `PanelStatCard`**，写的是这个版块今天的业务数字（副行放昨天的同一个数），不是这张表的范围与总数；
   四张以内，`sm` 两列、`lg` 四列，数字没读到时写「—」不写 0。
 
@@ -1138,7 +1138,7 @@ login / signup）；`/updates/*` 读到 `plain` 按日间走；landing、legal�
 - **图表柱色不用 `brand-primary`**：调色板验证器实测 `#ff64ad` 在白卡上只有
   2.66:1、`#1f9fce` 2.96:1，均低于 3:1 —— 那两个是为实底按钮配白字调的。
   图表柱色走 `--color-chart-*`（对比度、CVD 分离、正常视觉分离全过），落在 `tailwind.css`，
-  用 `bg-chart-*` 消费。每个都有夜档，对夜卡 `#131a31` 验过（消息四段 `--pairs all`，注册单独）：
+  用 `bg-chart-*` 消费。每个都有夜档，对夜卡 `#131a31` 验过（堆叠柱四段 `--pairs all`，单序列柱单独）：
 
   | Token | ☀️ 白天 | 🌌 夜晚 |
   |---|---|---|
@@ -1148,7 +1148,7 @@ login / signup）；`/updates/*` 读到 `plain` 按日间走；landing、legal�
   | `chart-video` | `#b38f00` | `#a39000` |
   | `chart-signup` | `#d0367f` | `#e0518e` |
 
-  发图夜里从橙红换成玫红：夜卡上橙红与视频的金在 deutan 下并成一色。
+  `chart-image-out` 夜里从橙红换成玫红：夜卡上橙红与 `chart-video` 的金在 deutan 下并成一色。
   匿名段的斜线（`panel-hatch`）用卡面色，跟着主题走。
   柱色 class 必须写成完整字面量 —— Tailwind v4 只做静态扫描，`bg-chart-${tone}`
   运行时产出的字符串一样、渲染断言全盲，漏产的是 CSS（柱状图组件的测试
@@ -1160,7 +1160,7 @@ login / signup）；`/updates/*` 读到 `plain` 按日间走；landing、legal�
   字母的，套在中文上只会变松散难读。小标签（全英文/短码）才可用字距。
 - `/panel/**` 全部是 sans：页内没有页标题（§11.5 / §18），也就没有 serif 的落点；
   子页不画页内抬头，不配说明行 / 计数行。
-- `/merchants/**` 没有侧栏与 crumb，页标题照旧：`font-serif text-[1.75rem] leading-tight
+- 商家后台没有侧栏与 crumb，页标题照旧：`font-serif text-[1.75rem] leading-tight
   font-bold`，与 `/plaza` 同配方；其余文字仍是 sans，serif 只用在页标题这一处。
 
 ### 11.5 手机端
@@ -1171,7 +1171,7 @@ login / signup）；`/updates/*` 读到 `plain` 按日间走；landing、legal�
     折扣率 / 汇率 / 已取出 / 已核销两列、库存小签，卡底一行操作（充值、定价、更多）。
     合计在列表下方那一行。
   - 后台权限：账号一人两行（邮箱一行，角色徽章与操作一行）；权限表按页面分块，三种角色各一行。
-  - `/panel/debug/video`、`/panel/debug/image` 的记录表：单列行（缩略图 · 摘要 · 状态与时间 ·
+  - 后台调试页的记录表：单列行（缩略图 · 摘要 · 状态与时间 ·
     操作键）。对比板页（`/[id]`）的源图条是第一行，靠左。
 - **手机端子页的功能区一律进顶栏右侧**，正文里不出手机版功能行。顶栏键位：汉堡在最左，
   其后 crumb，右侧只放四类键，从左到右顺序固定：
@@ -1192,11 +1192,11 @@ login / signup）；`/updates/*` 读到 `plain` 按日间走；landing、legal�
 - **`/panel/**` 不画页内标题**。页名由桌面侧栏当前项与后台 layout 手机顶栏的路径
   crumb「管理后台 / <页名>」（按后台导航表查当前路由）承载。那条 crumb 是 `<span>` 不是
   heading，所以 `PanelPage` 全断点出一个 `sr-only` 的 `<h1>`，任一断点下都恰好一个 `<h1>`。
-  `/merchants/**` 没有这两处导航，页标题按 §11.4 自己出。
+  商家后台没有这两处导航，页标题按 §11.4 自己出。
 - **子页**（从列表点进去的编辑 / 新建页）手机端不画页内「‹」返回键：crumb 换成
   「<父页名> / <子页名>」，父页名可点回父页。桌面没有 crumb，页内返回链接照旧。
   子页在 `definePageMeta` 里给 `panelSubCrumb(route)`：路由 meta 在 layout 渲染前就在，
-  服务端那一帧就是对的。`/panel/debug/**` 的对比板页维持现状。
+  服务端那一帧就是对的。后台调试页的对比板页维持现状。
 
 ### 11.6 iOS 26：底部网址列的真像素透出
 
@@ -1285,12 +1285,12 @@ EtherFun Lab 官网的设计规范（landing 语言：卡、字、版、地）�
 
 ### 9.5 主题
 
-跟系统 `prefers-color-scheme`，不读账户主题；AppHeader 一颗切换器，覆写存 cookie（`eros_theme`）
+跟系统 `prefers-color-scheme`，不读账户主题；AppHeader 一颗切换器，覆写存 cookie
 而不是 localStorage —— landing 要 SSR 吃 SEO，cookie 服务端读得到才不闪白。cookie 与账户主题
-（浏览器 localStorage `eros-app-theme`）是两个事实，不互相同步；系统浅色 + app 强制深色的用户会跨一次边界，在案接受。
+（浏览器 localStorage）是两个事实，不互相同步；系统浅色 + app 强制深色的用户会跨一次边界，在案接受。
 
-`updates/*` 两页（公告、更新日志）无手动切换，顶栏不出切换器；主题按 **账户设置（`eros-app-theme` 的 light / dark，`auto` 或缺省视为没设）
-→ `eros_theme` cookie → 装置** 判定（`useHtmlThemeScope('announcements')`，首屏用它自己的 prepaint 脚本）——
+`updates/*` 两页（公告、更新日志）无手动切换，顶栏不出切换器；主题按 **账户设置（账户主题的 light / dark，`auto` 或缺省视为没设）
+→ landing 的主题 cookie → 装置** 判定（`useHtmlThemeScope('announcements')`，首屏用它自己的 prepaint 脚本）——
 账户设了 light / dark 就与 app 同色，没设就与 landing 同色。只跟事实，不跟地：公告页仍站 `bg-soft`，不加 `landing` class。
 
 ### 9.6 Hero 以下：三样东西，没有卡
