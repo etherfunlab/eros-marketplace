@@ -19,13 +19,13 @@
 Locale：`zh`（默认，URL 不带前缀）、`en`、`zh-hant`；URL 策略 `prefix_except_default`（除默认 locale 外，每个 locale 都带前缀）。
 
 - **来源。** 文案源语言是 `zh` 和 `en`。两个 locale 都由人写时，它们陈述相同的事实；语气与意象可以不同。
-- **回退是运行时链**：`zh-hant → zh → en`，其余 locale 一律 `→ en`（配置位置：TODO:）。缺失的 key 由回退显示；locale 文件从不放占位值。
+- **回退是运行时链**：`zh-hant → zh → en`，其余 locale 一律 `→ en`（配置在 `i18n/i18n.config.ts`）。缺失的 key 由回退显示；locale 文件从不放占位值。
 - **一致性（parity）。** 三个 locale 每个 PR 都有完全相同的 key：`zh` 与 `en` 是源，`zh-hant` 由 `zh` 转换而来（§3）。没有可以滞后到发布的 locale。
 - TODO: SEO：哪些页面带 `hreflang` 备选、`x-default` 与 canonical，它们从哪里派生。从 locale 表派生，绝不用手工维护的清单。
 
 ## 2. Key 与文件
 
-- TODO: 文件布局（例如每个界面一个 JSON 文件：`i18n/locales/<lang>/<surface>.json`）。
+- 每个界面一个 JSON 文件：`i18n/locales/<locale>/<surface>.json`。目前只有 `market.json`；同目录的 `index.ts` 把这些文件合成一份消息。
 - Key 名遵循 `surface.component.element`。TODO: 每一段的大小写。
 - 按用户看到的东西给 key 命名，不按实现方式命名：`error.reply_failed`，不是 `error.http_500`。
 - TODO: 你的 i18n 库的语法陷阱，以及消息写坏时在开发环境与生产构建里各怎么失败；用一个测试固定这个行为。例如 vue-i18n 的消息语法里，字面量 `@` 会开启链接消息，必须写成 `{'@'}`；视构建配置而定，语法错误可能只在开发环境记一条日志，却会让组件在生产环境里变成空白。

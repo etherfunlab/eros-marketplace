@@ -1,7 +1,7 @@
 # eros-marketplace — Design
 
 - **Date:** 2026-11-28
-- **Status:** Draft — awaiting owner approval
+- **Status:** Approved by the owner
 - **Type:** New project. Public repository `etherfunlab/eros-marketplace`, MIT.
 - **Owner:** enriquephl (sole dev)
 - **Site:** `market.eros3.ai`
@@ -185,7 +185,7 @@ listing. No admin page.
 
 **Sample cards** — three free listings converted from the engine's example
 personas (Aria, Kenji, Miel) live in the repository. They are what a fork shows
-on first run. Kenji and Miel are adult listings. Their covers are the three
+on first run. All three are adult listings. Their covers are the three
 existing eros3.ai character images *(owner's decision)*; the images carry
 their own notice and are not covered by the MIT licence.
 

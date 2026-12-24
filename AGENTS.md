@@ -27,16 +27,16 @@
 |---|---|
 | `docs/superpowers/` | spec 与 plan |
 | `DESIGN.md`、`FONTS.md`、`GRID.md`、`LOCALE.md`、`RELEASE.md`、`WRITER.md` | 前端规格 |
-| TODO: token 文件 | token 的值：颜色、阴影、圆角、字重、字体栈 |
-| TODO: locale 文件 | 文案，每个 locale 一套 |
+| `app/assets/css/tailwind.css` | token 的值：颜色、阴影、圆角、字重、字体栈 |
+| `i18n/locales/<locale>/market.json` | 文案，每个 locale 一套 |
 
 ## Frontend
 
-栈：Vue 3.5 及以上、Tailwind CSS 4。包管理器 bun，Node 24.11 及以上。命令：`bun run dev`、`bun run build`、`bun run test`（vitest run）、`bun run typecheck`（nuxt typecheck）、`bun run lint`（eslint .）。TODO: i18n 库，以及端到端测试的命令。
+栈：Vue 3.5 及以上、Tailwind CSS 4。包管理器 bun，Node 24.11 及以上。命令：`bun run dev`、`bun run build`、`bun run test`（vitest run）、`bun run typecheck`（nuxt typecheck）、`bun run lint`（eslint .）。i18n 库是 `@nuxtjs/i18n`。TODO: 端到端测试的命令。
 
 ### 规格文件
 
-- 上面的六个文件并排放在仓库根目录，互不重复。token 的值只住在 TODO: token 文件；规格文件只放规则。
+- 上面的六个文件并排放在仓库根目录，互不重复。token 的值只住在 `app/assets/css/tailwind.css`；规格文件只放规则。
 - Tailwind 在 CSS 里配置：token 文件用 `@theme` 声明 token，不存在 `tailwind.config.js`。
 - 章号是锚点，不是顺序。代码注释与其他文件按 `DESIGN.md §N` 引用；号永不更改、不复用，新章取下一个空号。
 - 覆盖另一部分或另一章的部分或章，要点名被它覆盖的那一个。
