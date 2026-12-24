@@ -51,8 +51,15 @@ useHead(() => {
     ],
   }
 })
+
+// The ground's wash overscans the page box by 16px (aurora-ground). overflow-clip
+// keeps that out of the document's scroll size; overflow-hidden would too, but it
+// makes the box a scroll container, which breaks any sticky descendant (DESIGN.md §10).
 </script>
 
 <template>
-  <NuxtPage />
+  <div class="min-h-dvh overflow-clip bg-bg-soft aurora-ground text-ink flex flex-col">
+    <SiteHeader />
+    <NuxtPage />
+  </div>
 </template>

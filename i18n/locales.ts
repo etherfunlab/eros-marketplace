@@ -5,10 +5,13 @@
 // stack by it: zh-Hans keeps the default Simplified Chinese stack, and zh-Hant-HK
 // matches `:lang(zh-Hant)` (tailwind.css) and names the Hong Kong region the
 // Traditional Chinese faces and the converted copy belong to (FONTS.md §3).
+//
+// `name` is the language's own name, the same in every locale; the switch in the
+// header shows it.
 export const LOCALES = [
-  { code: 'zh', language: 'zh-Hans', file: 'zh/index.ts' },
-  { code: 'en', language: 'en', file: 'en/index.ts' },
-  { code: 'zh-hant', language: 'zh-Hant-HK', file: 'zh-hant/index.ts' },
+  { code: 'zh', name: '简体中文', language: 'zh-Hans', file: 'zh/index.ts' },
+  { code: 'en', name: 'English', language: 'en', file: 'en/index.ts' },
+  { code: 'zh-hant', name: '繁體中文', language: 'zh-Hant-HK', file: 'zh-hant/index.ts' },
 ] as const
 
 export type LocaleCode = typeof LOCALES[number]['code']
