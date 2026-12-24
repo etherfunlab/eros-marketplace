@@ -7,7 +7,7 @@
 ## 0. 范围
 
 - **门面** = landing（`/`）、`legal/*`、`updates/*`、方案页 `/plan`，含各 locale 前缀下的同名路径（`/en/legal/terms` 等）。
-- 不归本文件：`/app/**`、`/chat/**`、`/plaza/**`、`/account/**`、`/settings/**`、`/panel/**`、`/merchants/**`、`/demo`、
+- 不归本文件：`/app/**`、`/chat/**`、`/plaza/**`、`/account/**`、`/settings/**`、`/panel/**`、商家后台、`/demo`、
   login / signup、onboarding —— 这些照 `DESIGN.md` 乙 / 丙部。
 - 本文件的「门面」指这四类公开页。
 

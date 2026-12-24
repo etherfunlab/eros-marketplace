@@ -14,7 +14,7 @@ Eros Points, and opens it in eros3.ai as a bring-your-own-character (BYOC)
 companion.
 
 The deliverable a buyer receives is one
-[`eros-character`](https://github.com/etherfunlab/eros-engine/blob/main/docs/eros-character-v1.1.md)
+[`eros-character`](https://github.com/etherfunlab/eros-engine/blob/main/docs/eros-character/eros-character-v1.1.md)
 card: the JSON document the engine's BYOC routes accept.
 
 The repository is open so that anyone can read how a market outside eros3.ai

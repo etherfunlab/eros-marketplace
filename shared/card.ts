@@ -1,4 +1,4 @@
-// The eros-character card format, v1 and v1.1: the engine's docs/eros-character-v1.1.md.
+// The eros-character card format, v1 and v1.1: the engine's docs/eros-character/eros-character-v1.1.md.
 
 export interface ErosCharacterCard {
   spec: 'eros-character'
