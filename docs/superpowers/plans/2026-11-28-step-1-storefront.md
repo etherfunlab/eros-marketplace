@@ -191,7 +191,7 @@ export type CardResult = { ok: true; card: ErosCharacterCard } | { ok: false; er
 export function validateCard(input: unknown): CardResult
 ```
 
-Rules, from the engine's `docs/eros-character-v1.1.md`: `spec` is `"eros-character"`; `spec_version` is `"1"` or `"1.1"`; `data.name` and `data.system_prompt` are non-blank strings; `tip_personality` is a string, null or absent; `art_metadata` is an object or absent and its contents are not inspected; any other key at the top level or in `data` is rejected; `JSON.stringify(input)` encoded as UTF-8 is at most `CARD_MAX_BYTES`.
+Rules, from the engine's `docs/eros-character/eros-character-v1.1.md`: `spec` is `"eros-character"`; `spec_version` is `"1"` or `"1.1"`; `data.name` and `data.system_prompt` are non-blank strings; `tip_personality` is a string, null or absent; `art_metadata` is an object or absent and its contents are not inspected; any other key at the top level or in `data` is rejected; `JSON.stringify(input)` encoded as UTF-8 is at most `CARD_MAX_BYTES`.
 
 - [ ] **Step 1: Write the failing tests**
 
