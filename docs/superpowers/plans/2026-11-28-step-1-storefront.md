@@ -493,6 +493,26 @@ it('an adult listing shows the notice; a non-adult one does not')
 
 ---
 
+### Task 9b: Bring the design rules, tokens and font supply up to the host's current version
+
+The owner's instruction after Task 9: DESIGN.md, GRID.md and FONTS.md follow the host app's latest version. The documents describe tokens and a font supply, so those follow too.
+
+**Files:**
+- Modify: `DESIGN.md`, `GRID.md`, `FONTS.md`, `docs/credits.md`, `app/assets/css/tailwind.css`, `nuxt.config.ts`, `app/app.vue`, `scripts/download-cjk-fonts.mjs`, `public/css/cjk/`, `package.json` if the supply's scripts change
+- Create: whatever the current font supply needs at the path FONTS.md names
+
+**Interfaces:**
+- Consumes: the utilities and classes Task 9's pages use; the owner's look decisions from Task 8 (dark forms, `btn-primary` at 700, page titles at 600).
+- Produces: the same utilities and token names for the pages; nothing a page imports changes name.
+
+- [ ] **Step 1: Documents.** Re-port the three documents from S1 at its current version under Task 2's rules. Carry the earlier edits forward with a three-way merge (base: the S1 version Task 2 copied; ours: this repository's copy; theirs: S1 now), and resolve conflicts by those rules. A sentence that points at something only the host has (a README section, a rule-file section, the other repository) is made true here with the smallest edit.
+- [ ] **Step 2: Tokens.** Re-sync the `@theme`, `:root` and dark token blocks from S2 at its current version, keeping this app's omissions (no `plain` variant). Re-sync the utilities this app uses if S2 changed them, except where an owner decision overrides. List every token whose value changed.
+- [ ] **Step 3: Font supply.** Re-port it from S6 at its current version so that it does what FONTS.md §3 now says, for the locales `zh`, `en`, `zh-hant` only.
+- [ ] **Step 4: Verify** — `bun run test && bun run typecheck && bun run lint && bun run build`; the section counts of the three documents equal S1's; the hygiene and PCRE checks print nothing new; the pages still render with sample data in both themes and all three locales.
+- [ ] **Step 5: Commit** — `docs: refresh the design, grid and font rules`, then `feat: resync design tokens and font supply`.
+
+---
+
 ### Task 10: Provision, deploy, hand over — **Owner gate at each step**
 
 Every step here acts outside this machine or costs money. Before each, say what it will do and wait for the owner's yes.
